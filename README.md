@@ -45,6 +45,27 @@ companion repository, [rcft-landscape-provenance](https://github.com/YPWang0818/
 exotic VOAs that this engine knows by theorem (`data/charlib/exotic.json`) are those of Part II, and their
 entries cite it.
 
+## Assumptions and known issues
+
+**What the results assume.** Besides the theorems cited in Part I, two assumptions enter the exclusions by gluing:
+
+- the modular datum of a gluing partner (a known theory on the conjugate datum) is assigned by a numerical fit of its modular
+  data against the Anyon Atlas records, not proved;
+- a modular datum determines its modular tensor category.
+
+A candidate excluded only by gluing is excluded under these two assumptions.
+
+**Known issue in v1.0: one character vector, one VOA.** The database schema of this version (rcft.db, schema 7) stores at most
+one vertex operator algebra per character vector, and one row of the table `voa` per construction. In consequence:
+
+- when a second construction arrives for a character vector that already has one, the merge (`scripts/update-rcft-db.py`) can
+  drop it or record it as the same algebra, even when the two are different algebras with the same characters;
+- counts of "VOAs" in `rcft.db` are counts of constructions: an algebra with two known constructions is counted twice.
+
+Exclusions, candidate sets and the identification of a vector are not affected. Version 1.1 will change the schema so that
+`voa` holds one row per algebra, with its constructions and realizations in separate tables, and will migrate existing
+databases.
+
 ## Quick start
 
 Linux on x86-64. On Ubuntu 24.04 (for other systems, Docker and conda see [doc/BUILDING.md](doc/BUILDING.md)):
