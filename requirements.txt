@@ -1,0 +1,3 @@
+# Python dependencies of scripts/ (orchestration only; the mathematics is C++).
+pytest
+pyyaml

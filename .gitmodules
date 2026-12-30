@@ -1,0 +1,4 @@
+[submodule "third_party/sdpb"]
+	path = third_party/sdpb
+	url = https://github.com/YPWang0818/sdpb.git
+	branch = python-api

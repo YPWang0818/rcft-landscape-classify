@@ -1,0 +1,7 @@
+# simple-voa-identification: constructions with the characters of every consistent vector. Override with --set k=v.
+catalogue: db/catalogue/current.db   # catalogue.db (read-only): the known VOAs
+depth: 31               # coefficients built per construction module
+batch: 50
+item_limit_s: 120
+algo_version: 1
+max_result_vectors: 200000   # a result with more vectors is parked, not processed (0: no limit; lib/engine/scan.hpp)

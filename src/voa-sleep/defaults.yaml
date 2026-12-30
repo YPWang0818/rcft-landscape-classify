@@ -1,0 +1,5 @@
+# voa-sleep: the engine's test module. Every value can be overridden with --set or per job.
+seconds: 20        # total work of a job (in steps of `step` seconds)
+step: 1
+crash_after: 0     # >0: abort() after this many seconds of work in this run (crash injection)
+mem_mb: 0          # >0: touch this many MB at start (OOM injection)

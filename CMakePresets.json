@@ -1,0 +1,74 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "deps",
+      "displayName": "Pinned dependencies: HiGHS, RapidJSON, Elemental, SDPB",
+      "binaryDir": "${sourceDir}/build/deps",
+      "cacheVariables": {
+        "RLC_DEPS_ONLY": "ON",
+        "RLC_DEPS_SDPB": "ON",
+        "RLC_DEPS_PREFIX": "${sourceDir}/build/deps/prefix"
+      }
+    },
+    {
+      "name": "deps-highs",
+      "displayName": "Pinned dependencies without SDPB: HiGHS only",
+      "binaryDir": "${sourceDir}/build/deps-highs",
+      "cacheVariables": {
+        "RLC_DEPS_ONLY": "ON",
+        "RLC_DEPS_SDPB": "OFF",
+        "RLC_DEPS_PREFIX": "${sourceDir}/build/deps-highs/prefix"
+      }
+    },
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "${sourceDir}/build/deps/prefix;${sourceDir}/build/deps-highs/prefix",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "release",
+      "inherits": "base",
+      "displayName": "Release (-O2 -g) with voa-sdpb; needs the deps preset",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "RLC_WITH_SDPB": "ON" }
+    },
+    {
+      "name": "debug",
+      "inherits": "base",
+      "displayName": "Debug with AddressSanitizer + UndefinedBehaviorSanitizer; unit tests only (no voa-sdpb)",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "RLC_SANITIZE": "ON", "RLC_WITH_SDPB": "OFF" }
+    },
+    {
+      "name": "no-sdpb",
+      "inherits": "base",
+      "displayName": "Release without voa-sdpb (no MPI/Elemental/SDPB); needs deps or deps-highs",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "RLC_WITH_SDPB": "OFF" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "deps", "configurePreset": "deps" },
+    { "name": "deps-highs", "configurePreset": "deps-highs" },
+    { "name": "release", "configurePreset": "release" },
+    { "name": "debug", "configurePreset": "debug" },
+    { "name": "no-sdpb", "configurePreset": "no-sdpb" }
+  ],
+  "testPresets": [
+    { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true },
+      "filter": { "include": { "label": "^(unit|golden|scripts)$" } } },
+    { "name": "debug", "configurePreset": "debug", "output": { "outputOnFailure": true },
+      "filter": { "include": { "label": "^(unit|golden|scripts)$" } } },
+    { "name": "no-sdpb", "configurePreset": "no-sdpb", "output": { "outputOnFailure": true },
+      "filter": { "include": { "label": "^(unit|golden|scripts)$" } } },
+    { "name": "smoke", "displayName": "The end-to-end smoke test (the whole pipeline on eight targets, about 10 minutes)",
+      "configurePreset": "release", "output": { "outputOnFailure": true, "verbosity": "verbose" },
+      "filter": { "include": { "label": "^smoke$" } } },
+    { "name": "e2e", "displayName": "The smoke test and the end-to-end tests that reuse its work directory",
+      "configurePreset": "release", "output": { "outputOnFailure": true },
+      "filter": { "include": { "label": "^(smoke|e2e)$" } } }
+  ]
+}

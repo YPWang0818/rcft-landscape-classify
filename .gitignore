@@ -1,0 +1,21 @@
+# build trees (CMake presets write everything under build/)
+/build/
+/out/
+/gen/
+CMakeUserPresets.json
+compile_commands.json
+.cache/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# editors
+*.swp
+*~
+.vscode/
+.idea/
+
+# work data of the pipeline (scripts/run-pipeline.py, scripts/import-atlas.py)
+/db/

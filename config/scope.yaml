@@ -1,0 +1,13 @@
+# Which (modular datum, c) targets exist. Read by scripts/create-bootstrap-data-db.py.
+mtc:
+  source: anyon-atlas
+  pseudo_unitary: true
+  rank_max: 12        # the shipped Atlas records (data/atlas/) have rank <= 12
+windows:              # one rung of each datum's ladder c = c0 (mod 8) per window (lo, hi]
+  - [0, 8]            # (0, 8]; c <= 1 is filled from the classifications, never bootstrapped
+  - [8, 16]           # (8, 16]
+  - [16, 24]          # (16, 24], c = 24 included (--c-below 24 leaves it out)
+classification_c_max: 1     # 0 < c <= classification_c_max: minimal models (c < 1) and the c = 1 list
+holomorphic_rank1: [8, 16, 24]   # rank 1 comes from the N_P = 1 classification
+order: [rank, c]            # queue order: increasing rank, then increasing c
+methods: [rh-polar-char-sdp]   # the bootstrap; polar-char-sdp (a slower cross-check) can be added with --modules

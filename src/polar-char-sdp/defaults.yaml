@@ -1,0 +1,21 @@
+# polar-char-sdp: the polar-SDP search of one (MTC, c) target (Part I, Sec. 2.5). Override with --set k=v or per job.
+precision: 1024         # bits of S' and of the SDPs
+M_start: 9              # the functional's derivative order at the root
+M_step: 2
+M_limit: 25
+K: 8                    # branch without raising M when an interval has at most K values
+hybrid_T: 3             # exact levels above the window before the polynomial tail
+delta_max: "1"          # the window: blocks with h + n <= delta_max (raised to c/24 to cover the polar part)
+exclusion_at_root: true
+last_block_at_M_limit: true
+max_nodes: 100000
+jobs: 3                 # frontier intervals in parallel (one voa-sdpb child each)
+sdpb: voa-sdpb
+timeout_s: 3600         # one SDP past this is killed (resource death: the job is requeued)
+catalogue: db/catalogue/current.db   # catalogue.db (read-only) for the gluing partners
+gluing: true
+depth: 30               # the exact leaf test: multiplicities through q^depth
+glue_depth: 6
+algo_version: 1
+checkpoint_every_s: 60
+commit_every: 500

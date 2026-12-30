@@ -1,0 +1,13 @@
+# rh-polar-char-sdp: the RH bootstrap of one (MTC, c) target (Part I, Sec. 2.5). Override with --set k=v or per job.
+precision: 768          # bits of S' and of the SDPs
+depth: 30               # multiplicities checked through q^depth
+glue_depth: 6           # table levels used in gluing
+jobs: 3                 # windows in parallel (one voa-sdpb child each)
+sdpb: voa-sdpb          # the SDPB child executable
+window_timeout_s: 3600  # a window past this is killed (resource death: the job is requeued)
+catalogue: db/catalogue/current.db   # catalogue.db (read-only) for the gluing partners
+gluing: true
+algo_version: 1
+checkpoint_every_s: 60  # periodic checkpoints during the selection
+commit_every: 2000      # vectors per commit
+orbit_prefix_pruning: true  # skip coordinate prefixes that cannot start an orbit representative (same vectors, fewer nodes)

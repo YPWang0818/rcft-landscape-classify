@@ -1,0 +1,11 @@
+# simple-voa-identification (scan mode)
+
+The last scan stage. It looks for known constructions with the characters and modular data of every consistent
+vector: theories of `catalogue.db` and products of up to three of them (times copies of V_E8 and the c = 16 lattice
+VOAs, which leave the datum unchanged), and simple-current extensions of products of blocks (`lib/ident`). A match
+is exact: the multiset of (weight, character) of the construction's modules equals that of the vector's primaries
+through depth 30. The construction is stored as a character-library spec (`doc/charlib.md`), and the merge rebuilds
+and checks it.
+
+    simple-voa-identification --db db/bootstrap_data.db --defaults src/simple-voa-identification/defaults.yaml \
+        [--owner NAME] [--once]

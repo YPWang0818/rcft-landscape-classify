@@ -1,0 +1,8 @@
+# character-exclude: the exclusion tests of every vector (Part I, Sec. 2.7). Override with --set k=v.
+precision: 768          # bits of S'
+levels: 10              # levels of the current-algebra tests (second moment: the weight-2 basis is exact there)
+catalogue: db/catalogue/current.db   # gluing partners ("" = none)
+batch: 50
+item_limit_s: 300       # per vector; doubled per deferral
+algo_version: 2         # 2 = with Lemma G (test 0b)
+max_result_vectors: 200000   # a result with more vectors is parked, not processed (0: no limit; lib/engine/scan.hpp)

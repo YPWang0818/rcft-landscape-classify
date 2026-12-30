@@ -1,0 +1,4512 @@
+{
+ "kind": "manual-recipes",
+ "created": "2026-11-29T05:40:49",
+ "recipes": {
+  "42dcd3d15790d25f3c59437cf85a84381724290648fa90a6c8661ee62c370c15": {
+   "manual_key": "family:F2@27/2#199/2",
+   "theory": "Com of su(2) x so(19) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>A1D6",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.A1",
+        "E7a.D6"
+       ]
+      ],
+      [
+       "SO(20)>SO(19)",
+       [
+        "D10"
+       ],
+       [
+        "D10.so19",
+        "D10.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a.A1",
+      "D10.so19"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "9e0e7fa2d910e5fe8f7713d4cf6b2b400bb53e10069f488b44f6aeba599ef62e": {
+   "manual_key": "family:F2@29/2#196/2",
+   "theory": "Com of su(2) x so(17) in the A15D9 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "A15D9",
+     "steps": [
+      [
+       "A15>A1A13U1",
+       [
+        "A15"
+       ],
+       [
+        "A15.A1",
+        "A15.A13",
+        "A15.U"
+       ]
+      ],
+      [
+       "SO(18)>SO(17)",
+       [
+        "D9"
+       ],
+       [
+        "D9.so17",
+        "D9.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "A15.A1",
+      "D9.so17"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "015c7a3a681814fb90d789d1fcf4bcd84463b0f9d9a3c68c766fa977e8f039ef": {
+   "manual_key": "family:F2@29/2#202/4",
+   "theory": "Com of su(2) x so(17) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>A1D6",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.A1",
+        "E7a.D6"
+       ]
+      ],
+      [
+       "SO(20)>SO(17)",
+       [
+        "D10"
+       ],
+       [
+        "D10.so17",
+        "D10.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a.A1",
+      "D10.so17"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "7d794693b50726cc8005811a36c4f493bae854b7bc96f647424d8f4c759857af": {
+   "manual_key": "family:F2@31/2#189/2",
+   "theory": "Com of su(2) x so(15) in the D8^3 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D8^3",
+     "steps": [
+      [
+       "SO(16)>SO(4)",
+       [
+        "D8a"
+       ],
+       [
+        "D8a.so4",
+        "D8a.r"
+       ]
+      ],
+      [
+       "SO4=A1A1",
+       [
+        "D8a.so4"
+       ],
+       [
+        "D8a.A1a",
+        "D8a.A1b"
+       ]
+      ],
+      [
+       "SO(16)>SO(15)",
+       [
+        "D8b"
+       ],
+       [
+        "D8b.so15",
+        "D8b.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "D8a.A1a",
+      "D8b.so15"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "1a89d2e597d29b8415d8e03355c70c8783338da8fcd83892808c291d7c766eca": {
+   "manual_key": "family:F2@31/2#199/4",
+   "theory": "Com of su(2) x so(15) in the A15D9 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "A15D9",
+     "steps": [
+      [
+       "A15>A1A13U1",
+       [
+        "A15"
+       ],
+       [
+        "A15.A1",
+        "A15.A13",
+        "A15.U"
+       ]
+      ],
+      [
+       "SO(18)>SO(15)",
+       [
+        "D9"
+       ],
+       [
+        "D9.so15",
+        "D9.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "A15.A1",
+      "D9.so15"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "dcdb75b4f161433b723f09ed4e0fc399ccf641c9a56a39be82ed152fbf706f0c": {
+   "manual_key": "family:F2@31/2#209/6",
+   "theory": "Com of su(2) x so(15) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>A1D6",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.A1",
+        "E7a.D6"
+       ]
+      ],
+      [
+       "SO(20)>SO(15)",
+       [
+        "D10"
+       ],
+       [
+        "D10.so15",
+        "D10.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a.A1",
+      "D10.so15"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "ca4a45d2a15005135df47ba3177ad7564e5dcd5cca572beefac4db204791bdff": {
+   "manual_key": "family:F3@123/10#143/1",
+   "theory": "Com of f4 x so(13) in the A11D7E6 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "A11D7E6",
+     "steps": [
+      [
+       "E6>F4PF3",
+       [
+        "E6"
+       ],
+       [
+        "E6.F4",
+        "E6.P"
+       ]
+      ],
+      [
+       "SO(14)>SO(13)",
+       [
+        "D7"
+       ],
+       [
+        "D7.so13",
+        "D7.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E6.F4",
+      "D7.so13"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "f74825537d17dff5b02b334fd25164c2902c1076b94a3c4ee2e30ec7b799d96e": {
+   "manual_key": "family:F3@133/10#133/1",
+   "theory": "Com of f4 x so(11) in Schellekens' No. 53 (E7,2 B5,1 F4,1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "No.53",
+     "steps": [],
+     "sub": [
+      "F4",
+      "B5"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "9f12731f9537aab4384f97f27cf755ebe45e319cab0ef1c0288db0162b536441": {
+   "manual_key": "family:F3@133/10#146/2",
+   "theory": "Com of f4 x so(11) in the A11D7E6 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "A11D7E6",
+     "steps": [
+      [
+       "E6>F4PF3",
+       [
+        "E6"
+       ],
+       [
+        "E6.F4",
+        "E6.P"
+       ]
+      ],
+      [
+       "SO(14)>SO(11)",
+       [
+        "D7"
+       ],
+       [
+        "D7.so11",
+        "D7.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E6.F4",
+      "D7.so11"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "917560475fe587be33006f855af3cea5b806829f48ee32874308251c257931f1": {
+   "manual_key": "family:F3@133/10#196/15",
+   "theory": "Com of f4 x so(11) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>A13F4",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.A13",
+        "E7a.F4"
+       ]
+      ],
+      [
+       "E7>A1D6",
+       [
+        "E7b"
+       ],
+       [
+        "E7b.A1",
+        "E7b.D6"
+       ]
+      ],
+      [
+       "SO(12)>SO(11)",
+       [
+        "E7b.D6"
+       ],
+       [
+        "E7b.so11",
+        "E7b.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a.F4",
+      "E7b.so11"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "a44b13f495a6f6e32003f3ed01830a6ab4d4a63460cb86f0bc690bd8b1d61029": {
+   "manual_key": "family:F3@143/10#134/1",
+   "theory": "Com of f4 x so(9) in Schellekens' No. 53 (E7,2 B5,1 F4,1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "No.53",
+     "steps": [
+      [
+       "SO(11)>SO(9)",
+       [
+        "B5"
+       ],
+       [
+        "B5.so9",
+        "B5.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "F4",
+      "B5.so9"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "910da78dc4ae0dbdabccc22fae0a9cffe726c91ada5d269593fabcf91f693848": {
+   "manual_key": "family:F3@143/10#136/2",
+   "theory": "Com of f4 x so(9) in Schellekens' No. 52 (C8,1 F4,1^2)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "No.52",
+     "steps": [
+      [
+       "F4>B4M54",
+       [
+        "F4b"
+       ],
+       [
+        "F4b.B4",
+        "F4b.M"
+       ]
+      ]
+     ],
+     "sub": [
+      "F4a",
+      "F4b.B4"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "d0604fa9c0b574937fbb4dffec48ced621460c1b98fd40eabacda65d432e9a8c": {
+   "manual_key": "family:F3@143/10#153/3",
+   "theory": "Com of f4 x so(9) in the A11D7E6 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "A11D7E6",
+     "steps": [
+      [
+       "E6>F4PF3",
+       [
+        "E6"
+       ],
+       [
+        "E6.F4",
+        "E6.P"
+       ]
+      ],
+      [
+       "SO(14)>SO(9)",
+       [
+        "D7"
+       ],
+       [
+        "D7.so9",
+        "D7.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E6.F4",
+      "D7.so9"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "ed1d7f6633b050451a78f3ec51ec7e4e738ad9bf4f56e5ee5e5d569a01284c9a": {
+   "manual_key": "family:F3@143/10#157/5",
+   "theory": "Com of f4 x so(9) in the E6^4 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E6^4",
+     "steps": [
+      [
+       "E6>F4PF3",
+       [
+        "E6a"
+       ],
+       [
+        "E6a.F4",
+        "E6a.P"
+       ]
+      ],
+      [
+       "E6>D5U1",
+       [
+        "E6b"
+       ],
+       [
+        "E6b.D5",
+        "E6b.U"
+       ]
+      ],
+      [
+       "SO(10)>SO(9)",
+       [
+        "E6b.D5"
+       ],
+       [
+        "E6b.so9",
+        "E6b.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E6a.F4",
+      "E6b.so9"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "02a12163fd8897f816ac0cef2da843567d053609f9c6bec770dd81719a1a8c67": {
+   "manual_key": "family:F3@143/10#199/15",
+   "theory": "Com of f4 x so(9) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>A13F4",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.A13",
+        "E7a.F4"
+       ]
+      ],
+      [
+       "E7>A1D6",
+       [
+        "E7b"
+       ],
+       [
+        "E7b.A1",
+        "E7b.D6"
+       ]
+      ],
+      [
+       "SO(12)>SO(9)",
+       [
+        "E7b.D6"
+       ],
+       [
+        "E7b.so9",
+        "E7b.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a.F4",
+      "E7b.so9"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "f72e9d0ca54c9ef16affd6cb3bef1cc31b727590750e552dc44b9c3b8bc34ae8": {
+   "manual_key": "family:F3@153/10#136/2",
+   "theory": "Com of f4 x so(7) in Schellekens' No. 53 (E7,2 B5,1 F4,1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "No.53",
+     "steps": [
+      [
+       "SO(11)>SO(8)",
+       [
+        "B5"
+       ],
+       [
+        "B5.so8",
+        "B5.r"
+       ]
+      ],
+      [
+       "SO8>Spin7I",
+       [
+        "B5.so8"
+       ],
+       [
+        "B5.spin7",
+        "B5.I"
+       ]
+      ]
+     ],
+     "sub": [
+      "F4",
+      "B5.spin7"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "588d15bf10844c16a97db4995e7a061ee14ae548941100d3cdf177f90b18b7cd": {
+   "manual_key": "family:F3@153/10#137/3",
+   "theory": "Com of f4 x so(7) in Schellekens' No. 52 (C8,1 F4,1^2)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "No.52",
+     "steps": [
+      [
+       "F4>B4M54",
+       [
+        "F4b"
+       ],
+       [
+        "F4b.B4",
+        "F4b.M"
+       ]
+      ],
+      [
+       "SO(9)>SO(7)",
+       [
+        "F4b.B4"
+       ],
+       [
+        "F4b.so7",
+        "F4b.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "F4a",
+      "F4b.so7"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "e36403ac4a6a201c8966073c06da856ec1e6c56ddd64bc568166fbb779829c41": {
+   "manual_key": "family:F3@153/10#139/5",
+   "theory": "Com of f4 x so(7) in Schellekens' No. 53 (E7,2 B5,1 F4,1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "No.53",
+     "steps": [
+      [
+       "SO(11)>SO(7)",
+       [
+        "B5"
+       ],
+       [
+        "B5.so7",
+        "B5.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "F4",
+      "B5.so7"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "bbbb0d0897599d9cf354215f71042b6f5784fc6462ef37286f7e88583ea7087a": {
+   "manual_key": "family:F3@153/10#158/7",
+   "theory": "Com of f4 x so(7) in the A11D7E6 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "A11D7E6",
+     "steps": [
+      [
+       "E6>F4PF3",
+       [
+        "E6"
+       ],
+       [
+        "E6.F4",
+        "E6.P"
+       ]
+      ],
+      [
+       "SO(14)>SO(8)",
+       [
+        "D7"
+       ],
+       [
+        "D7.so8",
+        "D7.r"
+       ]
+      ],
+      [
+       "SO8>Spin7I",
+       [
+        "D7.so8"
+       ],
+       [
+        "D7.spin7",
+        "D7.I"
+       ]
+      ]
+     ],
+     "sub": [
+      "E6.F4",
+      "D7.spin7"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "3306a3f87a1ae902f330ac9af377243d334be832bc3e6f82e2f385659911b967": {
+   "manual_key": "family:F3@153/10#160/9",
+   "theory": "Com of f4 x so(7) in the E6^4 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E6^4",
+     "steps": [
+      [
+       "E6>F4PF3",
+       [
+        "E6a"
+       ],
+       [
+        "E6a.F4",
+        "E6a.P"
+       ]
+      ],
+      [
+       "E6>D5U1",
+       [
+        "E6b"
+       ],
+       [
+        "E6b.D5",
+        "E6b.U"
+       ]
+      ],
+      [
+       "SO(10)>SO(7)",
+       [
+        "E6b.D5"
+       ],
+       [
+        "E6b.so7",
+        "E6b.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E6a.F4",
+      "E6b.so7"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "7529f3253475a83b33d5d1ab847f8eae49d166195c903156e3459e958b31e9e4": {
+   "manual_key": "family:F3@153/10#164/13",
+   "theory": "Com of f4 x so(7) in the A11D7E6 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "A11D7E6",
+     "steps": [
+      [
+       "E6>F4PF3",
+       [
+        "E6"
+       ],
+       [
+        "E6.F4",
+        "E6.P"
+       ]
+      ],
+      [
+       "SO(14)>SO(7)",
+       [
+        "D7"
+       ],
+       [
+        "D7.so7",
+        "D7.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E6.F4",
+      "D7.so7"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "a6a14872cbe93bb0e7a9a2b5f4051b08e8890fdcfdbef995757f27f9bb7d357f": {
+   "manual_key": "family:F3@153/10#202/26",
+   "theory": "Com of f4 x so(7) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>A13F4",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.A13",
+        "E7a.F4"
+       ]
+      ],
+      [
+       "SO(20)>SO(8)",
+       [
+        "D10"
+       ],
+       [
+        "D10.so8",
+        "D10.r"
+       ]
+      ],
+      [
+       "SO8>Spin7I",
+       [
+        "D10.so8"
+       ],
+       [
+        "D10.spin7",
+        "D10.I"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a.F4",
+      "D10.spin7"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "232f4e26aae4b25ce5ab5eaf08b7434c6713d4b73fb732f72eadff6b8337b3e7": {
+   "manual_key": "family:F3@153/10#206/30",
+   "theory": "Com of f4 x so(7) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>A13F4",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.A13",
+        "E7a.F4"
+       ]
+      ],
+      [
+       "E7>A1D6",
+       [
+        "E7b"
+       ],
+       [
+        "E7b.A1",
+        "E7b.D6"
+       ]
+      ],
+      [
+       "SO(12)>SO(7)",
+       [
+        "E7b.D6"
+       ],
+       [
+        "E7b.so7",
+        "E7b.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a.F4",
+      "E7b.so7"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "27e6682da86c3a519b3e90674bb08b1ace97f8b2c4dd29d7af2eb27420d6ca26": {
+   "manual_key": "family:F4@117/10#154/7",
+   "theory": "Com of g2 x so(19) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>G2C3",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.G2",
+        "E7a.C3"
+       ]
+      ],
+      [
+       "SO(20)>SO(19)",
+       [
+        "D10"
+       ],
+       [
+        "D10.so19",
+        "D10.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a.G2",
+      "D10.so19"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "0924e44d6c662b76a0e9282e805331b04d1308f4ea309ac16cf643994f079e41": {
+   "manual_key": "family:F4@127/10#157/4",
+   "theory": "Com of g2 x so(17) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>G2C3",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.G2",
+        "E7a.C3"
+       ]
+      ],
+      [
+       "SO(20)>SO(17)",
+       [
+        "D10"
+       ],
+       [
+        "D10.so17",
+        "D10.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a.G2",
+      "D10.so17"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "b11791e73ebcd492cfd38038879f45f0b2797cb9271ff98bac8a8988207043f0": {
+   "manual_key": "family:F4@127/10#276/17",
+   "theory": "Com of g2 x so(17) in the D12^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D12^2",
+     "steps": [
+      [
+       "SO(24)>SO(17)",
+       [
+        "D12a"
+       ],
+       [
+        "D12a.so17",
+        "D12a.so7"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "D12a.so7"
+       ],
+       [
+        "D12a.G2",
+        "D12a.M"
+       ]
+      ]
+     ],
+     "sub": [
+      "D12a.so17",
+      "D12a.G2"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "f7c4373208340b7a032c8d86a75bf0b5238a03e1c43fb9d501d5de307c8fb6f8": {
+   "manual_key": "family:F4@137/10#156/2",
+   "theory": "Com of g2 x so(15) in the D8^3 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D8^3",
+     "steps": [
+      [
+       "SO(16)>SO(7)",
+       [
+        "D8a"
+       ],
+       [
+        "D8a.so7",
+        "D8a.r"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "D8a.so7"
+       ],
+       [
+        "D8a.G2",
+        "D8a.M"
+       ]
+      ],
+      [
+       "SO(16)>SO(15)",
+       [
+        "D8b"
+       ],
+       [
+        "D8b.so15",
+        "D8b.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "D8a.G2",
+      "D8b.so15"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "3166225a067335a0699288d7b86af65ec8f0a960cd3a89665a7f583887c99e03": {
+   "manual_key": "family:F4@137/10#164/6",
+   "theory": "Com of g2 x so(15) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>G2C3",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.G2",
+        "E7a.C3"
+       ]
+      ],
+      [
+       "SO(20)>SO(15)",
+       [
+        "D10"
+       ],
+       [
+        "D10.so15",
+        "D10.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a.G2",
+      "D10.so15"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "4204f12c21dcfa8b3571cc0380d3066fb232742178471990d8a89e8362452fbb": {
+   "manual_key": "family:F4@137/10#277/21",
+   "theory": "Com of g2 x so(15) in the D12^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D12^2",
+     "steps": [
+      [
+       "SO(24)>SO(15)",
+       [
+        "D12a"
+       ],
+       [
+        "D12a.so15",
+        "D12a.r1"
+       ]
+      ],
+      [
+       "SO(9)>SO(7)",
+       [
+        "D12a.r1"
+       ],
+       [
+        "D12a.so7",
+        "D12a.r2"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "D12a.so7"
+       ],
+       [
+        "D12a.G2",
+        "D12a.M"
+       ]
+      ]
+     ],
+     "sub": [
+      "D12a.so15",
+      "D12a.G2"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "86fc88e8fffab4471f29bbc460c1ac84efe671146b295b23926e55076a25d5cd": {
+   "manual_key": "family:F4@147/10#151/2",
+   "theory": "Com of g2 x so(13) in the A11D7E6 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "A11D7E6",
+     "steps": [
+      [
+       "E6>G2A22",
+       [
+        "E6"
+       ],
+       [
+        "E6.G2",
+        "E6.A22"
+       ]
+      ],
+      [
+       "SO(14)>SO(13)",
+       [
+        "D7"
+       ],
+       [
+        "D7.so13",
+        "D7.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E6.G2",
+      "D7.so13"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "f06f1167d5f5e1599a44618e477b91af9a184791b442a850423980eb7ef8913b": {
+   "manual_key": "family:F4@147/10#159/4",
+   "theory": "Com of g2 x so(13) in the D8^3 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D8^3",
+     "steps": [
+      [
+       "SO(16)>SO(7)",
+       [
+        "D8a"
+       ],
+       [
+        "D8a.so7",
+        "D8a.r"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "D8a.so7"
+       ],
+       [
+        "D8a.G2",
+        "D8a.M"
+       ]
+      ],
+      [
+       "SO(16)>SO(13)",
+       [
+        "D8b"
+       ],
+       [
+        "D8b.so13",
+        "D8b.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "D8a.G2",
+      "D8b.so13"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "e4c64dfe115199544ec485822745f73f1e6d3440908a87cae30a84ffd518c596": {
+   "manual_key": "family:F4@147/10#175/8",
+   "theory": "Com of g2 x so(13) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>G2C3",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.G2",
+        "E7a.C3"
+       ]
+      ],
+      [
+       "SO(20)>SO(13)",
+       [
+        "D10"
+       ],
+       [
+        "D10.so13",
+        "D10.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a.G2",
+      "D10.so13"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "e4f46b44a49f91361dfe4126d3958a7c8943b9ed555cb2baf15006bf67055086": {
+   "manual_key": "family:F4@147/10#266/56",
+   "theory": "Com of g2 x so(13) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "SO(20)>SO(13)",
+       [
+        "D10"
+       ],
+       [
+        "D10.so13",
+        "D10.so7"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "D10.so7"
+       ],
+       [
+        "D10.G2",
+        "D10.M"
+       ]
+      ]
+     ],
+     "sub": [
+      "D10.so13",
+      "D10.G2"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "ee968534bc6db1426acbd1ebeaf3237a2afd1dd55393d04ba63f6c4aeaa5ca5c": {
+   "manual_key": "family:F4@147/10#282/60",
+   "theory": "Com of g2 x so(13) in the D12^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D12^2",
+     "steps": [
+      [
+       "SO(24)>SO(13)",
+       [
+        "D12a"
+       ],
+       [
+        "D12a.so13",
+        "D12a.r1"
+       ]
+      ],
+      [
+       "SO(11)>SO(7)",
+       [
+        "D12a.r1"
+       ],
+       [
+        "D12a.so7",
+        "D12a.r2"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "D12a.so7"
+       ],
+       [
+        "D12a.G2",
+        "D12a.M"
+       ]
+      ]
+     ],
+     "sub": [
+      "D12a.so13",
+      "D12a.G2"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "d33fe7b35494b8d68eff00ec8d53867e5014e7da2ca3b42b8ab455670583e345": {
+   "manual_key": "family:F4@157/10#136/1",
+   "theory": "Com of g2 x so(11) in Schellekens' No. 53 (E7,2 B5,1 F4,1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "No.53",
+     "steps": [
+      [
+       "F4>G2A18",
+       [
+        "F4"
+       ],
+       [
+        "F4.G2",
+        "F4.A18"
+       ]
+      ]
+     ],
+     "sub": [
+      "F4.G2",
+      "B5"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "5122b1478ba908224bc2ee35a52a68c2340d7fe206e9c2d49f21afe899429dc2": {
+   "manual_key": "family:F4@157/10#142/2",
+   "theory": "Com of g2 x so(11) in the D6^4 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D6^4",
+     "steps": [
+      [
+       "SO(12)>SO(7)",
+       [
+        "D6a"
+       ],
+       [
+        "D6a.so7",
+        "D6a.r"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "D6a.so7"
+       ],
+       [
+        "D6a.G2",
+        "D6a.M"
+       ]
+      ],
+      [
+       "SO(12)>SO(11)",
+       [
+        "D6b"
+       ],
+       [
+        "D6b.so11",
+        "D6b.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "D6a.G2",
+      "D6b.so11"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "cc4115dd0f1cef702c1b9ac76092f3ddc13e7dc7f98f3485267d66e4238082d5": {
+   "manual_key": "family:F4@157/10#154/4",
+   "theory": "Com of g2 x so(11) in the A11D7E6 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "A11D7E6",
+     "steps": [
+      [
+       "E6>G2A22",
+       [
+        "E6"
+       ],
+       [
+        "E6.G2",
+        "E6.A22"
+       ]
+      ],
+      [
+       "SO(14)>SO(11)",
+       [
+        "D7"
+       ],
+       [
+        "D7.so11",
+        "D7.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E6.G2",
+      "D7.so11"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "9dc61d3422b18e0e5c9a7cd132cbe8b89a68f4d3a1ae3bb7a66e3bebb1bbc0a1": {
+   "manual_key": "family:F4@157/10#166/6",
+   "theory": "Com of g2 x so(11) in the D8^3 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D8^3",
+     "steps": [
+      [
+       "SO(16)>SO(7)",
+       [
+        "D8a"
+       ],
+       [
+        "D8a.so7",
+        "D8a.r"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "D8a.so7"
+       ],
+       [
+        "D8a.G2",
+        "D8a.M"
+       ]
+      ],
+      [
+       "SO(16)>SO(11)",
+       [
+        "D8b"
+       ],
+       [
+        "D8b.so11",
+        "D8b.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "D8a.G2",
+      "D8b.so11"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "4fac5b6d5d8e8b10bc215bb68d1ca278a26e715fbee962c8009c45e6eb714ec4": {
+   "manual_key": "family:F4@157/10#190/10",
+   "theory": "Com of g2 x so(11) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>G2C3",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.G2",
+        "E7a.C3"
+       ]
+      ],
+      [
+       "SO(20)>SO(11)",
+       [
+        "D10"
+       ],
+       [
+        "D10.so11",
+        "D10.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a.G2",
+      "D10.so11"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "5cb21b69483a8242d87edfca18c2a3a70e813ab189db8056fd86d20dd9fc4902": {
+   "manual_key": "family:F4@157/10#214/45",
+   "theory": "Com of g2 x so(11) in the D10E7^2 lattice theory",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "SO(20)>SO(7)",
+       [
+        "D10"
+       ],
+       [
+        "D10.so7",
+        "D10.r"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "D10.so7"
+       ],
+       [
+        "D10.G2",
+        "D10.M"
+       ]
+      ],
+      [
+       "E7>A1D6",
+       [
+        "E7a"
+       ],
+       [
+        "E7a.A1",
+        "E7a.D6"
+       ]
+      ],
+      [
+       "SO(12)>SO(11)",
+       [
+        "E7a.D6"
+       ],
+       [
+        "E7a.so11",
+        "E7a.r"
+       ]
+      ]
+     ],
+     "sub": [
+      "D10.G2",
+      "E7a.so11"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "bcddbef7e091a3f3f14ed9087017cc68116a5431380b88e1f85aa9e01469c23c": {
+   "manual_key": "isolated:197@48/7#78/1",
+   "theory": "Ex(E6,1 L6/7)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E8^2",
+     "steps": [
+      [
+       "E8>E7A1",
+       [
+        "E8a"
+       ],
+       [
+        "E7",
+        "A1"
+       ]
+      ],
+      [
+       "E8>E6A2",
+       [
+        "E8b"
+       ],
+       [
+        "E6",
+        "A2"
+       ]
+      ],
+      [
+       "A21>A14",
+       [
+        "A2"
+       ],
+       [
+        "A14"
+       ]
+      ],
+      [
+       "A1,1xA1,4",
+       [
+        "A1",
+        "A14"
+       ],
+       [
+        "A15",
+        "W"
+       ]
+      ]
+     ],
+     "sub": [
+      "A15",
+      "E7"
+     ],
+     "ext": [
+      [
+       [
+        5
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "18198132a3a34aacba0b43196f178da8db222d79eeb125fdd6e8d6f489e4bded": {
+   "manual_key": "isolated:250@64/7#136/1",
+   "theory": "Ex(A1,5 E7,1)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A1,5",
+      "E7,1"
+     ],
+     "generators": [
+      [
+       [
+        5
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "6e9da25fb4062e1e2fbafb0c5c03b8bae720da3db94809f99bc5d3b80f2d5a13": {
+   "manual_key": "isolated:404@104/7#188/1",
+   "theory": "Ex(B8,1 F4,1 W^{A1}_{2,3})",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "SO(20)>SO(3)",
+       [
+        "D10"
+       ],
+       [
+        "B1",
+        "B8"
+       ]
+      ],
+      [
+       "SO3=A12",
+       [
+        "B1"
+       ],
+       [
+        "A12"
+       ]
+      ],
+      [
+       "E7>A13F4",
+       [
+        "E7a"
+       ],
+       [
+        "A13",
+        "F4"
+       ]
+      ],
+      [
+       "A1,2xA1,3",
+       [
+        "A12",
+        "A13"
+       ],
+       [
+        "A15",
+        "W"
+       ]
+      ]
+     ],
+     "sub": [
+      "A15",
+      "E7b"
+     ],
+     "ext": [
+      [
+       [
+        5
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "ae2be6187ce6048a1d52f22a754e2dd91299f09e2bb50afff43cbbd1dd2cb663": {
+   "manual_key": "isolated:404@104/7#326/2",
+   "theory": "Ex(E6,1 L6/7) E8,1",
+   "recipe_kind": "e8_times",
+   "lowered": {
+    "kind": "product",
+    "factors": [
+     {
+      "kind": "affine",
+      "g": "E8",
+      "k": 1
+     },
+     {
+      "kind": "c8",
+      "recipe": {
+       "kind": "coset",
+       "ambient": "E8^2",
+       "steps": [
+        [
+         "E8>E7A1",
+         [
+          "E8a"
+         ],
+         [
+          "E7",
+          "A1"
+         ]
+        ],
+        [
+         "E8>E6A2",
+         [
+          "E8b"
+         ],
+         [
+          "E6",
+          "A2"
+         ]
+        ],
+        [
+         "A21>A14",
+         [
+          "A2"
+         ],
+         [
+          "A14"
+         ]
+        ],
+        [
+         "A1,1xA1,4",
+         [
+          "A1",
+          "A14"
+         ],
+         [
+          "A15",
+          "W"
+         ]
+        ]
+       ],
+       "sub": [
+        "A15",
+        "E7"
+       ],
+       "ext": [
+        [
+         [
+          5
+         ],
+         [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "charlib": 1
+   }
+  },
+  "62196933322b69adac631df86441a9de7b534e317728e43bef372a10dd30d00d": {
+   "manual_key": "isolated:646@52/5#153/2",
+   "theory": "Ex(D9,1 L7/10^2)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D16+",
+     "steps": [
+      [
+       "SO(32)>SO(7)",
+       [
+        "D16"
+       ],
+       [
+        "B3a",
+        "R"
+       ]
+      ],
+      [
+       "SO(25)>SO(7)",
+       [
+        "R"
+       ],
+       [
+        "B3b",
+        "D9"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "B3a"
+       ],
+       [
+        "G2a",
+        "Ma"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "B3b"
+       ],
+       [
+        "G2b",
+        "Mb"
+       ]
+      ]
+     ],
+     "sub": [
+      "G2a",
+      "G2b"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "52f59644e5c09bc58081241cc85d2aa1bc35e6d042233812154ebfa6f23f26c8": {
+   "manual_key": "isolated:647@34/3#104/1",
+   "theory": "Ex(F4,1^2 L14/15)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E8^2",
+     "steps": [
+      [
+       "E8>G2F4",
+       [
+        "E8a"
+       ],
+       [
+        "G2a",
+        "F4a"
+       ]
+      ],
+      [
+       "E8>G2F4",
+       [
+        "E8b"
+       ],
+       [
+        "G2b",
+        "F4b"
+       ]
+      ],
+      [
+       "G2G2>G22M",
+       [
+        "G2a",
+        "G2b"
+       ],
+       [
+        "G22",
+        "M"
+       ]
+      ]
+     ],
+     "sub": [
+      "G22"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "10394e32c7255b21af594d7ed9b1fc620e466ed4b98a95db1367ae8578f53431": {
+   "manual_key": "isolated:647@34/3#154/2",
+   "theory": "Ex(D9,1 U1 V^(2)_{4/3})",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D16+",
+     "steps": [
+      [
+       "SO(32)>SO(7)",
+       [
+        "D16"
+       ],
+       [
+        "B3a",
+        "R"
+       ]
+      ],
+      [
+       "SO(25)>SO(7)",
+       [
+        "R"
+       ],
+       [
+        "B3b",
+        "D9"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "B3a"
+       ],
+       [
+        "G2a",
+        "Ma"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "B3b"
+       ],
+       [
+        "G2b",
+        "Mb"
+       ]
+      ],
+      [
+       "G2G2>G22M",
+       [
+        "G2a",
+        "G2b"
+       ],
+       [
+        "G22",
+        "M"
+       ]
+      ]
+     ],
+     "sub": [
+      "G22"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "5487c52689a0428d116766e4cc1d1a3c301b68a378ad4bd743af0143ba486a6d": {
+   "manual_key": "isolated:648@59/5#193/1",
+   "theory": "Ex(A1,3 D10,1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>A13F4",
+       [
+        "E7b"
+       ],
+       [
+        "A13",
+        "F4"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a",
+      "F4"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "017f9e876d0abfedd3e2d4d389a664393ce685bf563cb5ba7617be5290e8ebd8": {
+   "manual_key": "isolated:650@61/5#213/3",
+   "theory": "Ex(A1,1 B10,1 L7/10)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D16+",
+     "steps": [
+      [
+       "SO(32)>SO(4)",
+       [
+        "D16"
+       ],
+       [
+        "D2",
+        "R"
+       ]
+      ],
+      [
+       "SO(28)>SO(7)",
+       [
+        "R"
+       ],
+       [
+        "B3",
+        "B10"
+       ]
+      ],
+      [
+       "SO4=A1A1",
+       [
+        "D2"
+       ],
+       [
+        "A1a",
+        "A1b"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "B3"
+       ],
+       [
+        "G2",
+        "M"
+       ]
+      ]
+     ],
+     "sub": [
+      "A1a",
+      "G2"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "3910c90f5135557d1aa5f5da2b6c6007de3a28b36b91520729ef00d3958caf2f": {
+   "manual_key": "isolated:651@38/3#130/2",
+   "theory": "Ex(E6,1 F4,1 W^{A1}_{3,4})",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E8^2",
+     "steps": [
+      [
+       "E8>E7A1",
+       [
+        "E8a"
+       ],
+       [
+        "E7",
+        "A1"
+       ]
+      ],
+      [
+       "E7>A13F4",
+       [
+        "E7"
+       ],
+       [
+        "A13",
+        "F4"
+       ]
+      ],
+      [
+       "E8>E6A2",
+       [
+        "E8b"
+       ],
+       [
+        "E6",
+        "A2"
+       ]
+      ],
+      [
+       "A21>A14",
+       [
+        "A2"
+       ],
+       [
+        "A14"
+       ]
+      ],
+      [
+       "A1,3xA1,4",
+       [
+        "A13",
+        "A14"
+       ],
+       [
+        "A17",
+        "W"
+       ]
+      ]
+     ],
+     "sub": [
+      "A1",
+      "A17"
+     ],
+     "ext": [
+      [
+       [
+        1
+       ],
+       [
+        7
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "eab2b1602400fe884dac57a400833e418867f6aa0888ed214fc802e442b80752": {
+   "manual_key": "isolated:651@38/3#174/4",
+   "theory": "Ex(A1,6 B9,1 L11/12)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D16+",
+     "steps": [
+      [
+       "SO(32)>SO(4)",
+       [
+        "D16"
+       ],
+       [
+        "D2",
+        "R"
+       ]
+      ],
+      [
+       "SO(28)>SO(9)",
+       [
+        "R"
+       ],
+       [
+        "B4",
+        "B9"
+       ]
+      ],
+      [
+       "SO4=A1A1",
+       [
+        "D2"
+       ],
+       [
+        "A1a",
+        "A1b"
+       ]
+      ],
+      [
+       "SO9>A16A16",
+       [
+        "B4"
+       ],
+       [
+        "A6a",
+        "A6b"
+       ]
+      ],
+      [
+       "A1,1xA1,6",
+       [
+        "A1b",
+        "A6a"
+       ],
+       [
+        "A17",
+        "W"
+       ]
+      ]
+     ],
+     "sub": [
+      "A1a",
+      "A17"
+     ],
+     "ext": [
+      [
+       [
+        1
+       ],
+       [
+        7
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "d6e1b621b1850b9913d8b2b24a6c804a32a90e5edd859e615e7343b7de2833ee": {
+   "manual_key": "isolated:652@68/5#136/1",
+   "theory": "Ex(C8,1)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "C8,1"
+     ],
+     "generators": [
+      [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "5aaad3c68c638941d8e0fddb0c770b5ff77298f4aab2779e3c41af0af753897f": {
+   "manual_key": "isolated:652@68/5#156/2",
+   "theory": "Ex(E6,1^2 L4/5^2)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E6^4",
+     "steps": [
+      [
+       "E6>F4PF3",
+       [
+        "E6a"
+       ],
+       [
+        "F4a",
+        "Pa"
+       ]
+      ],
+      [
+       "E6>F4PF3",
+       [
+        "E6b"
+       ],
+       [
+        "F4b",
+        "Pb"
+       ]
+      ]
+     ],
+     "sub": [
+      "F4a",
+      "F4b"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "ac237191dd2587ebf81fe381ecc692e7da0167b37d77888bac49212abe39835b": {
+   "manual_key": "isolated:652@68/5#196/4",
+   "theory": "Ex(A1,3^2 D10,1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>A13F4",
+       [
+        "E7a"
+       ],
+       [
+        "A13a",
+        "F4a"
+       ]
+      ],
+      [
+       "E7>A13F4",
+       [
+        "E7b"
+       ],
+       [
+        "A13b",
+        "F4b"
+       ]
+      ]
+     ],
+     "sub": [
+      "F4a",
+      "F4b"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "e5b972fdb047490751aeeefb5384636e600e63665cd3cb85837f1eed1592ec71": {
+   "manual_key": "isolated:653@14#282/2",
+   "theory": "Ex(A1,1^2 D12,1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D16+",
+     "steps": [
+      [
+       "SO(32)>SO(4)",
+       [
+        "D16"
+       ],
+       [
+        "D2a",
+        "R"
+       ]
+      ],
+      [
+       "SO(28)>SO(4)",
+       [
+        "R"
+       ],
+       [
+        "D2b",
+        "D12"
+       ]
+      ],
+      [
+       "SO4=A1A1",
+       [
+        "D2a"
+       ],
+       [
+        "A1a",
+        "A1c"
+       ]
+      ],
+      [
+       "SO4=A1A1",
+       [
+        "D2b"
+       ],
+       [
+        "A1b",
+        "A1d"
+       ]
+      ]
+     ],
+     "sub": [
+      "A1a",
+      "A1b"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "2ecd11e14c8e0d748a541e9f2c9ba303048017211b02b65a3b4682d80310d957": {
+   "manual_key": "isolated:654@71/5#211/1",
+   "theory": "Ex(C3,1 D10,1) and Ex(B6,1 E7,1 L7/10) (both constructed; identical characters)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>G2C3",
+       [
+        "E7b"
+       ],
+       [
+        "G2",
+        "C3"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a",
+      "G2"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "a72d5b9d0e5b0efa44ef430bc4e616240ab9833a1246153edc4460c6f3ab2dc3": {
+   "manual_key": "isolated:674@13#277/3",
+   "theory": "Ex(D12,1 U1,4)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D16+",
+     "steps": [
+      [
+       "SO(32)>SO(8)",
+       [
+        "D16"
+       ],
+       [
+        "D4",
+        "D12"
+       ]
+      ],
+      [
+       "SO8>A3U1",
+       [
+        "D4"
+       ],
+       [
+        "A3",
+        "U"
+       ]
+      ]
+     ],
+     "sub": [
+      "A3"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "71392ec580ee495a6a987a4598b10cda5753e0ba2ca97f1d38b7d86f2236e674": {
+   "manual_key": "isolated:675@15#255/1",
+   "theory": "Ex(A15,1) = [SU(16)_1]_{Lambda8}",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "A15D9",
+     "steps": [],
+     "sub": [
+      "D9"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "8ee2a561d51dd9794e20eaa726a06de3afa5fd9cfde4b516147a33eae43a0e0f": {
+   "manual_key": "isolated:675@15#267/3",
+   "theory": "Ex(E7,1^2 U1,4)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "SO(20)>SO(18)",
+       [
+        "D10"
+       ],
+       [
+        "D9",
+        "D1"
+       ]
+      ]
+     ],
+     "sub": [
+      "D9"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "a6b1c892ce7eb287794c46d154bf09660300eeda7807dbabafcd09bbb87f2765": {
+   "manual_key": "isolated:675@15#291/7",
+   "theory": "Ex(A3,1 D12,1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D12^2",
+     "steps": [
+      [
+       "SO(24)>SO(18)",
+       [
+        "D12a"
+       ],
+       [
+        "D9",
+        "D3"
+       ]
+      ]
+     ],
+     "sub": [
+      "D9"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "fbb929a5fb953dd021295cb9b135c74fe1abd4b731508bf3c0f1c35dab837cc3": {
+   "manual_key": "isolated:676@104/11#136/4",
+   "theory": "Ex(A1,9 E7,1)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A1,9",
+      "E7,1"
+     ],
+     "generators": [
+      [
+       [
+        9
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "b85586dc6086a07a27df15387c0517257086b4761e87fc0c1f59c439ee6a8373": {
+   "manual_key": "isolated:676@104/11#136/5",
+   "theory": "Ex(B8,1 L21/22)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "No.62xE8",
+     "steps": [
+      [
+       "E82E8>E83M",
+       [
+        "E82",
+        "E8c"
+       ],
+       [
+        "E83",
+        "M"
+       ]
+      ]
+     ],
+     "sub": [
+      "E83"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "914b555f306c570cdecbb05ea6cb65d1d4aec6c58de553a8fd35ce83a59d8e61": {
+   "manual_key": "isolated:676@104/11#248/8",
+   "theory": "E8,1 (E8,1^3/(E8)_3)",
+   "recipe_kind": "e8_times",
+   "lowered": {
+    "kind": "product",
+    "factors": [
+     {
+      "kind": "affine",
+      "g": "E8",
+      "k": 1
+     },
+     {
+      "kind": "c8",
+      "recipe": {
+       "kind": "coset",
+       "ambient": "E8^3",
+       "steps": [
+        [
+         "E8E8>E82I",
+         [
+          "E8a",
+          "E8b"
+         ],
+         [
+          "E82",
+          "I"
+         ]
+        ],
+        [
+         "E82E8>E83M",
+         [
+          "E82",
+          "E8c"
+         ],
+         [
+          "E83",
+          "M"
+         ]
+        ]
+       ],
+       "sub": [
+        "E83"
+       ],
+       "ext": null
+      }
+     }
+    ],
+    "charlib": 1
+   }
+  },
+  "e3400a815a1ba05183074e2ece9ea6c29ebd2924f3608ec551d5c4ddf10fefa2": {
+   "manual_key": "isolated:676@104/11#52/1",
+   "theory": "(F4)_2",
+   "recipe_kind": "wzw",
+   "lowered": {
+    "kind": "affine",
+    "g": "F4",
+    "k": 2,
+    "charlib": 1
+   }
+  },
+  "dd5de90ad075b0016b64f4eb4238a093b5ff5bf842637cfbde6735c8b5d26ed4": {
+   "manual_key": "isolated:676@104/11#80/2",
+   "theory": "Ex(A8,1 PF_9)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A8,1",
+      "PF9"
+     ],
+     "generators": [
+      [
+       [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "d816b286ae7d58f4096486c5a399ec1528b09d055370d999d0d56e66ef65706a": {
+   "manual_key": "isolated:676@16/11#0/1",
+   "theory": "E8,1^3/(E8)_3",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E8^3",
+     "steps": [
+      [
+       "E8E8>E82I",
+       [
+        "E8a",
+        "E8b"
+       ],
+       [
+        "E82",
+        "I"
+       ]
+      ],
+      [
+       "E82E8>E83M",
+       [
+        "E82",
+        "E8c"
+       ],
+       [
+        "E83",
+        "M"
+       ]
+      ]
+     ],
+     "sub": [
+      "E83"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "66263c1ed1927a49a8c91e435c4b0cfe002426496ff2d4de186b998119de1a0d": {
+   "manual_key": "isolated:677@10#123/1",
+   "theory": "Ex(A1,4 D8,1)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A1,4",
+      "SO(16)_1"
+     ],
+     "generators": [
+      [
+       [
+        4
+       ],
+       "S"
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "640cf8c39797c578f1a12bd1d4351a4a6edbf303f8bc23ac4a3444f4888d9e65": {
+   "manual_key": "isolated:678@10#139/1",
+   "theory": "Ex(A1,1 A1,4 E7,1)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A1,1",
+      "A1,4",
+      "E7,1"
+     ],
+     "generators": [
+      [
+       [
+        1
+       ],
+       [
+        4
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "5cd5e98b6a5e19e696853a99f778310aeca1eb87ce900011a1a9580b497f3738": {
+   "manual_key": "isolated:679@14#156/1",
+   "theory": "Ex(C4,1 D8,1)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "C4,1",
+      "SO(16)_1"
+     ],
+     "generators": [
+      [
+       [
+        0,
+        0,
+        0,
+        1
+       ],
+       "S"
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "6166d125a12bfd821f1e994b4ad9bdd50811d8c4bc271d642b367019ad6cf84f": {
+   "manual_key": "isolated:679@14#188/3",
+   "theory": "Ex(A1,1 F4,1 E7,1 L4/5)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "SO(20)>SO(16)",
+       [
+        "D10"
+       ],
+       [
+        "D8",
+        "D2"
+       ]
+      ],
+      [
+       "SO4=A1A1",
+       [
+        "D2"
+       ],
+       [
+        "A1x",
+        "A1y"
+       ]
+      ],
+      [
+       "E7>A13F4",
+       [
+        "E7a"
+       ],
+       [
+        "A13",
+        "F4"
+       ]
+      ],
+      [
+       "A1,3xA1,1",
+       [
+        "A13",
+        "A1x"
+       ],
+       [
+        "A14",
+        "W"
+       ]
+      ]
+     ],
+     "sub": [
+      "D8",
+      "A14"
+     ],
+     "ext": [
+      [
+       "S",
+       [
+        4
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "12fb0fbae147aea3c063be327529f33f50b6b7abb05813330696cc86b3c69093": {
+   "manual_key": "isolated:680@14#172/1",
+   "theory": "Ex(A1,1 C4,1 E7,1)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A1,1",
+      "C4,1",
+      "E7,1"
+     ],
+     "generators": [
+      [
+       [
+        1
+       ],
+       [
+        0,
+        0,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "4412093c237646dec1055310d03ebade9a30d852a44cbb597ca4099faaedee47": {
+   "manual_key": "isolated:680@14#300/2",
+   "theory": "E8,1 Ex(F4,1 L4/5)",
+   "recipe_kind": "e8_times",
+   "lowered": {
+    "kind": "product",
+    "factors": [
+     {
+      "kind": "affine",
+      "g": "E8",
+      "k": 1
+     },
+     {
+      "kind": "explicit",
+      "blocks": [
+       "F4,1",
+       "M(6,5)"
+      ],
+      "modules": [
+       [
+        [
+         [
+          [
+           0,
+           0,
+           0,
+           0
+          ],
+          [
+           1,
+           1
+          ]
+         ],
+         1
+        ],
+        [
+         [
+          [
+           0,
+           0,
+           0,
+           1
+          ],
+          [
+           3,
+           1
+          ]
+         ],
+         1
+        ]
+       ],
+       [
+        [
+         [
+          [
+           0,
+           0,
+           0,
+           0
+          ],
+          [
+           1,
+           2
+          ]
+         ],
+         1
+        ],
+        [
+         [
+          [
+           0,
+           0,
+           0,
+           1
+          ],
+          [
+           3,
+           2
+          ]
+         ],
+         1
+        ]
+       ],
+       [
+        [
+         [
+          [
+           0,
+           0,
+           0,
+           0
+          ],
+          [
+           1,
+           3
+          ]
+         ],
+         1
+        ],
+        [
+         [
+          [
+           0,
+           0,
+           0,
+           1
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         1
+        ]
+       ],
+       [
+        [
+         [
+          [
+           0,
+           0,
+           0,
+           0
+          ],
+          [
+           1,
+           4
+          ]
+         ],
+         1
+        ],
+        [
+         [
+          [
+           0,
+           0,
+           0,
+           1
+          ],
+          [
+           3,
+           4
+          ]
+         ],
+         1
+        ]
+       ],
+       [
+        [
+         [
+          [
+           0,
+           0,
+           0,
+           0
+          ],
+          [
+           1,
+           5
+          ]
+         ],
+         1
+        ],
+        [
+         [
+          [
+           0,
+           0,
+           0,
+           1
+          ],
+          [
+           3,
+           5
+          ]
+         ],
+         1
+        ]
+       ]
+      ]
+     }
+    ],
+    "charlib": 1
+   }
+  },
+  "83f96e76743e39f3b90bbedf7835a40a9280a4cffda37de8229fca709122cce8": {
+   "manual_key": "isolated:680@6#52/1",
+   "theory": "Ex(F4,1 L4/5)",
+   "recipe_kind": "explicit",
+   "lowered": {
+    "kind": "explicit",
+    "blocks": [
+     "F4,1",
+     "M(6,5)"
+    ],
+    "modules": [
+     [
+      [
+       [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         1,
+         1
+        ]
+       ],
+       1
+      ],
+      [
+       [
+        [
+         0,
+         0,
+         0,
+         1
+        ],
+        [
+         3,
+         1
+        ]
+       ],
+       1
+      ]
+     ],
+     [
+      [
+       [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       1
+      ],
+      [
+       [
+        [
+         0,
+         0,
+         0,
+         1
+        ],
+        [
+         3,
+         2
+        ]
+       ],
+       1
+      ]
+     ],
+     [
+      [
+       [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         1,
+         3
+        ]
+       ],
+       1
+      ],
+      [
+       [
+        [
+         0,
+         0,
+         0,
+         1
+        ],
+        [
+         3,
+         3
+        ]
+       ],
+       1
+      ]
+     ],
+     [
+      [
+       [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         1,
+         4
+        ]
+       ],
+       1
+      ],
+      [
+       [
+        [
+         0,
+         0,
+         0,
+         1
+        ],
+        [
+         3,
+         4
+        ]
+       ],
+       1
+      ]
+     ],
+     [
+      [
+       [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         1,
+         5
+        ]
+       ],
+       1
+      ],
+      [
+       [
+        [
+         0,
+         0,
+         0,
+         1
+        ],
+        [
+         3,
+         5
+        ]
+       ],
+       1
+      ]
+     ]
+    ],
+    "charlib": 1
+   }
+  },
+  "64c353796a5061064142f9f5d6badd95453c994e12fadd8dd765eff8e9c17c41": {
+   "manual_key": "isolated:681@160/11#136/5",
+   "theory": "Ex(C8,1 L52/55)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "No.52",
+     "steps": [
+      [
+       "F4F4>F42M",
+       [
+        "F4a",
+        "F4b"
+       ],
+       [
+        "F42",
+        "M"
+       ]
+      ]
+     ],
+     "sub": [
+      "F42"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "578e35bc99983f26d7df7d36715668347de23cf955768d8c21b18c468bf3f3e0": {
+   "manual_key": "isolated:681@160/11#156/6",
+   "theory": "Ex(E6,1^2 L4/5^2 L52/55)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E6^4",
+     "steps": [
+      [
+       "E6>F4PF3",
+       [
+        "E6a"
+       ],
+       [
+        "F4a",
+        "Pa"
+       ]
+      ],
+      [
+       "E6>F4PF3",
+       [
+        "E6b"
+       ],
+       [
+        "F4b",
+        "Pb"
+       ]
+      ],
+      [
+       "F4F4>F42M",
+       [
+        "F4a",
+        "F4b"
+       ],
+       [
+        "F42",
+        "M"
+       ]
+      ]
+     ],
+     "sub": [
+      "F42"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "2cfa3eb3c4e702ddb67957df10a6d858a079a39e2e9b783177743b809a467aee": {
+   "manual_key": "isolated:681@160/11#196/7",
+   "theory": "Ex(A1,3^2 D10,1 L52/55)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>A13F4",
+       [
+        "E7a"
+       ],
+       [
+        "A13a",
+        "F4a"
+       ]
+      ],
+      [
+       "E7>A13F4",
+       [
+        "E7b"
+       ],
+       [
+        "A13b",
+        "F4b"
+       ]
+      ],
+      [
+       "F4F4>F42M",
+       [
+        "F4a",
+        "F4b"
+       ],
+       [
+        "F42",
+        "M"
+       ]
+      ]
+     ],
+     "sub": [
+      "F42"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "6979d11d7523890dddb032a6a09749a0d911a580b47fd6e2a1c69b6cca13eddd": {
+   "manual_key": "isolated:681@160/11#276/8",
+   "theory": "E8,1 (E8,1^2/(F4)_2) = E8,1^3/(F4)_2",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E8^3",
+     "steps": [
+      [
+       "E8>G2F4",
+       [
+        "E8a"
+       ],
+       [
+        "G2a",
+        "F4a"
+       ]
+      ],
+      [
+       "E8>G2F4",
+       [
+        "E8b"
+       ],
+       [
+        "G2b",
+        "F4b"
+       ]
+      ],
+      [
+       "F4F4>F42M",
+       [
+        "F4a",
+        "F4b"
+       ],
+       [
+        "F42",
+        "M"
+       ]
+      ]
+     ],
+     "sub": [
+      "F42"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "b9cfb902cab9b4e61713902f1b0e57bb4d6f494297ecc0b7adf6295ebeeba421": {
+   "manual_key": "isolated:681@160/11#80/1",
+   "theory": "Ex(A8,2) = [SU(9)_2]_{Z3}",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A8,2"
+     ],
+     "generators": [
+      [
+       [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "dfc38ecdbb1e72ee90b75fc0f1dbdeeab1f7c99c92afa9e38fa17b72c52882ff": {
+   "manual_key": "isolated:681@72/11#28/1",
+   "theory": "E8,1^2/(F4)_2",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E8^2",
+     "steps": [
+      [
+       "E8>G2F4",
+       [
+        "E8a"
+       ],
+       [
+        "G2a",
+        "F4a"
+       ]
+      ],
+      [
+       "E8>G2F4",
+       [
+        "E8b"
+       ],
+       [
+        "G2b",
+        "F4b"
+       ]
+      ],
+      [
+       "F4F4>F42M",
+       [
+        "F4a",
+        "F4b"
+       ],
+       [
+        "F42",
+        "M"
+       ]
+      ]
+     ],
+     "sub": [
+      "F42"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "c91492d0014a31676d1dd08630f6e02e04ed7652e3e1bf63391996a04e9c9c18": {
+   "manual_key": "isolated:682@74/7#86/1",
+   "theory": "Ex(A2,4 E6,1)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A2,4",
+      "E6,1"
+     ],
+     "generators": [
+      [
+       [
+        4,
+        0
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "f6db587ec7c8c640d422688100e6b9e2bcb4ce40bce0ea99f7599716d0f4ddcd": {
+   "manual_key": "isolated:683@38/7#28/1",
+   "theory": "E8,1/SU(2)_12^D",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E8",
+     "steps": [
+      [
+       "E8>D8",
+       [
+        "E8a"
+       ],
+       [
+        "D8"
+       ]
+      ],
+      [
+       "SO(16)>SO(8)",
+       [
+        "D8"
+       ],
+       [
+        "D4a",
+        "D4b"
+       ]
+      ],
+      [
+       "SO8>A112",
+       [
+        "D4b"
+       ],
+       [
+        "A12",
+        "C"
+       ]
+      ]
+     ],
+     "sub": [
+      "A12"
+     ],
+     "ext": [
+      [
+       [
+        12
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "74a1caa8132a514a434cefb9b9c81f0f738dd4833bd2c8116967be548396b09e": {
+   "manual_key": "isolated:683@94/7#106/1",
+   "theory": "Ex(A3,3 D7,1)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A3,3",
+      "SO(14)_1"
+     ],
+     "generators": [
+      [
+       [
+        3,
+        0,
+        0
+       ],
+       "S"
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "10911698c639d709f357c620c198f3c5cec62dca91639bb9f360cea12be9f2ec": {
+   "manual_key": "isolated:683@94/7#276/2",
+   "theory": "E8,1 (E8,1/SU(2)_12^D)",
+   "recipe_kind": "e8_times",
+   "lowered": {
+    "kind": "product",
+    "factors": [
+     {
+      "kind": "affine",
+      "g": "E8",
+      "k": 1
+     },
+     {
+      "kind": "c8",
+      "recipe": {
+       "kind": "coset",
+       "ambient": "E8",
+       "steps": [
+        [
+         "E8>D8",
+         [
+          "E8a"
+         ],
+         [
+          "D8"
+         ]
+        ],
+        [
+         "SO(16)>SO(8)",
+         [
+          "D8"
+         ],
+         [
+          "D4a",
+          "D4b"
+         ]
+        ],
+        [
+         "SO8>A112",
+         [
+          "D4b"
+         ],
+         [
+          "A12",
+          "C"
+         ]
+        ]
+       ],
+       "sub": [
+        "A12"
+       ],
+       "ext": [
+        [
+         [
+          12
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "charlib": 1
+   }
+  },
+  "5bb12d2cd2ca4f1322bd96519e8244e68ae3647e08f8c73e281069726d9ef893": {
+   "manual_key": "isolated:685@12#232/2",
+   "theory": "V_L, L = D11 + sqrt(20) Z glued by (s, 1/4)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "SO(22)_1",
+      "U1(20)"
+     ],
+     "generators": [
+      [
+       "S",
+       5
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "73cdb888687bc8d93845890c07fc32b1e5847a41080d290c73f02cd7ea13edeb": {
+   "manual_key": "isolated:686@8#134/1",
+   "theory": "V_L, L = E7 + sqrt(10) Z glued by (56, 1/2)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "E7,1",
+      "U1(10)"
+     ],
+     "generators": [
+      [
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       5
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "002439fa4c6b4b948ed5c8196a93d5e90ac0a90e1362bfbb0f4e54c2091f7180": {
+   "manual_key": "isolated:712@11#191/1",
+   "theory": "Ex(D10,1 U1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>E6U1",
+       [
+        "E7b"
+       ],
+       [
+        "E6",
+        "U"
+       ]
+      ]
+     ],
+     "sub": [
+      "E7a",
+      "E6"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "407cd81ce31911d60460c9e117531599e97ac723b27291c0c22f69f38f141b88": {
+   "manual_key": "isolated:713@56/5#172/2",
+   "theory": "Ex(B9,1 U1 L7/10)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D16+",
+     "steps": [
+      [
+       "SO(32)>SO(7)",
+       [
+        "D16"
+       ],
+       [
+        "B3",
+        "R"
+       ]
+      ],
+      [
+       "SO(25)>SO(6)",
+       [
+        "R"
+       ],
+       [
+        "D3",
+        "B9"
+       ]
+      ],
+      [
+       "B3>G2M54",
+       [
+        "B3"
+       ],
+       [
+        "G2",
+        "M"
+       ]
+      ],
+      [
+       "SO6=A3",
+       [
+        "D3"
+       ],
+       [
+        "A3"
+       ]
+      ],
+      [
+       "A3>A2U1",
+       [
+        "A3"
+       ],
+       [
+        "A2",
+        "U"
+       ]
+      ]
+     ],
+     "sub": [
+      "G2",
+      "A2"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "0b8fffd86af20294c7ab25d0db613d46f3044584477681ca75310d187a551da6": {
+   "manual_key": "isolated:714@64/5#156/1",
+   "theory": "Ex(E6,1^2 L4/5)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E6^4",
+     "steps": [
+      [
+       "E6>F4PF3",
+       [
+        "E6a"
+       ],
+       [
+        "F4",
+        "P"
+       ]
+      ]
+     ],
+     "sub": [
+      "F4",
+      "E6b"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "4660510124cd9fda6bc5219538c10e75ffd22b8bdb88fe0c17fb99817cf12ae5": {
+   "manual_key": "isolated:714@64/5#194/2",
+   "theory": "Ex(A1,3 D10,1 U1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>A13F4",
+       [
+        "E7a"
+       ],
+       [
+        "A13",
+        "F4"
+       ]
+      ],
+      [
+       "E7>E6U1",
+       [
+        "E7b"
+       ],
+       [
+        "E6",
+        "U"
+       ]
+      ]
+     ],
+     "sub": [
+      "F4",
+      "E6"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "1b3849b5b91c442a3906052465a981f5f3c768de27ae314f209061171e1dd01f": {
+   "manual_key": "isolated:715@13#235/3",
+   "theory": "Ex(A1,1 D11,1 U1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D16+",
+     "steps": [
+      [
+       "SO(32)>SO(4)",
+       [
+        "D16"
+       ],
+       [
+        "D2",
+        "R"
+       ]
+      ],
+      [
+       "SO(28)>SO(6)",
+       [
+        "R"
+       ],
+       [
+        "D3",
+        "D11"
+       ]
+      ],
+      [
+       "SO4=A1A1",
+       [
+        "D2"
+       ],
+       [
+        "A1a",
+        "A1b"
+       ]
+      ],
+      [
+       "SO6=A3",
+       [
+        "D3"
+       ],
+       [
+        "A3"
+       ]
+      ],
+      [
+       "A3>A2U1",
+       [
+        "A3"
+       ],
+       [
+        "A2",
+        "U"
+       ]
+      ]
+     ],
+     "sub": [
+      "A1a",
+      "A2"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "c299ac78b8802145a99a2137023475d4fd365ee9ffeac2f054a65b405b8a78b3": {
+   "manual_key": "isolated:716@15#225/1",
+   "theory": "Ex(A5,1 D10,1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>A2A5",
+       [
+        "E7a"
+       ],
+       [
+        "A2",
+        "A5"
+       ]
+      ]
+     ],
+     "sub": [
+      "A2",
+      "E7b"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "716c48eb32507c40953a4556dbfe26a9299556f4588d4a6a079d63d40643d2c1": {
+   "manual_key": "isolated:717@76/5#164/1",
+   "theory": "Ex(A2,2 E6,1^2)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "E6^4",
+     "steps": [
+      [
+       "E6>G2A22",
+       [
+        "E6a"
+       ],
+       [
+        "G2",
+        "A22"
+       ]
+      ]
+     ],
+     "sub": [
+      "G2",
+      "E6b"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "8826be566a69ae38d165e9a56bb4383bd539b9be7f2f9721d4d0acc51ac392e1": {
+   "manual_key": "isolated:717@76/5#212/2",
+   "theory": "Ex(C3,1 D10,1 U1)",
+   "recipe_kind": "commutant",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "coset",
+     "ambient": "D10E7^2",
+     "steps": [
+      [
+       "E7>G2C3",
+       [
+        "E7a"
+       ],
+       [
+        "G2",
+        "C3"
+       ]
+      ],
+      [
+       "E7>E6U1",
+       [
+        "E7b"
+       ],
+       [
+        "E6",
+        "U"
+       ]
+      ]
+     ],
+     "sub": [
+      "G2",
+      "E6"
+     ],
+     "ext": null
+    },
+    "charlib": 1
+   }
+  },
+  "3cbfc2952fae7e6b2b13dffb3a1922e2e858286fbfdc3c6e0632f48fdc0875ff": {
+   "manual_key": "isolated:718@53/4#234/21",
+   "theory": "Ex(A1,6 D11,1)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A1,6",
+      "SO(22)_1"
+     ],
+     "generators": [
+      [
+       [
+        6
+       ],
+       "V"
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "95c322a968c050abee778a098542aab9cbe82174f9e509e13390adb18a4a2dcd": {
+   "manual_key": "isolated:720@15#264/9",
+   "theory": "E8,1 Ex(A2,5 A2,1)",
+   "recipe_kind": "e8_times",
+   "lowered": {
+    "kind": "product",
+    "factors": [
+     {
+      "kind": "affine",
+      "g": "E8",
+      "k": 1
+     },
+     {
+      "kind": "c8",
+      "recipe": {
+       "kind": "sce",
+       "blocks": [
+        "A2,5",
+        "A2,1"
+       ],
+       "generators": [
+        [
+         [
+          5,
+          0
+         ],
+         [
+          1,
+          0
+         ]
+        ]
+       ]
+      }
+     }
+    ],
+    "charlib": 1
+   }
+  },
+  "e0c9fb891a5bfeca1046973c54ee28725894c3e3cb12eb997392a4f82046f435": {
+   "manual_key": "isolated:720@7#16/1",
+   "theory": "Ex(A2,5 A2,1)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A2,5",
+      "A2,1"
+     ],
+     "generators": [
+      [
+       [
+        5,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "2a8281fa379da4f4346e47a7362abef8ea5619e18727126a43527fd54c4d6f78": {
+   "manual_key": "isolated:721@10#154/1",
+   "theory": "V_L, L = D9 + sqrt(28) Z glued by (s, 1/4)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "SO(18)_1",
+      "U1(28)"
+     ],
+     "generators": [
+      [
+       "S",
+       7
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "479d3678cbf40a5581ecfdd06ddedaddfded978768bda0b914387f07be441a84": {
+   "manual_key": "isolated:722@14#198/1",
+   "theory": "V_L, L = A1 + A13 glued by (1, 7)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A1,1",
+      "A13,1"
+     ],
+     "generators": [
+      [
+       [
+        1
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "59a5cd05705e2517f9238b57957e19e46f0064df970023bc49747ab4e8d1395c": {
+   "manual_key": "isolated:722@14#212/2",
+   "theory": "V_L, L = E6 + E7 + sqrt(42) Z glued by (27, 56, 1/6)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "E6,1",
+      "E7,1",
+      "U1(42)"
+     ],
+     "generators": [
+      [
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       7
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  },
+  "fed6e46b83fc41de289e633a97a885b8b41281c6fd56d1e3b96d1ba7cc66d596": {
+   "manual_key": "isolated:722@14#240/4",
+   "theory": "V_L, L = A2 + D11 + sqrt(84) Z glued by (1, s, 1/12)",
+   "recipe_kind": "extension",
+   "lowered": {
+    "kind": "c8",
+    "recipe": {
+     "kind": "sce",
+     "blocks": [
+      "A2,1",
+      "SO(22)_1",
+      "U1(84)"
+     ],
+     "generators": [
+      [
+       [
+        1,
+        0
+       ],
+       "S",
+       7
+      ]
+     ]
+    },
+    "charlib": 1
+   }
+  }
+ },
+ "failed": []
+}

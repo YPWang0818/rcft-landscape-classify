@@ -1,0 +1,12 @@
+# mlde-extensions: the deep coefficients of every vector, Xi P checked by the MLDE (Part I, MLDE extension).
+# Override with --set k=v.
+precision: 768          # bits of S' (the S check runs at 256)
+depth: 30               # output depth (identification) and S-check depth
+ladder: [1, 2, 3, 5, 8, 12, 18, 25]   # known depths K tried for the MLDE
+margin: 10              # the MLDE extension is compared with Xi P to depth max(depth, K + margin)
+sample_first: 20        # the MLDE and S checks: the first 20 vectors of each result, then
+sample_every: 100       #   one in 100 (they check Xi, shared by the space); 0 = every vector
+batch: 50               # vectors per lease
+item_limit_s: 120       # per vector; doubled per deferral
+algo_version: 1
+max_result_vectors: 200000   # a result with more vectors is parked, not processed (0: no limit; lib/engine/scan.hpp)
