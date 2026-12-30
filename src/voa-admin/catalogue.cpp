@@ -159,8 +159,9 @@ int catalogue_command(int argc, char** argv) {
         }
         if (argc >= 1 && std::strcmp(argv[0], "add-rcft") == 0) {
             // add-rcft --in CAT --rcft RCFT --mtc MTC --out NEW --version N [--extra FILE] [--jobs 3]
-            // The catalogue CAT plus one theory per identified or classified vector of RCFT (each VOA realizing it;
-            // the first with the characters, the others same_characters_as it) and per line of --extra (JSON lines
+            // The catalogue CAT plus one theory per VOA of every identified or classified vector of RCFT (rcft.db 8:
+            // a VOA under its primary construction, not one per construction; a vector has any number of VOAs: the
+            // first with the characters, the others same_characters_as it) and per line of --extra (JSON lines
             // {space_key, a, voa: {content_key, name, name_tex, family, construction, label}}: identifications not
             // yet in RCFT). Module m of such a theory is canonical primary m of the space's datum (row map the
             // identity); its characters are the vector's exact state counts Xi P(a) (vvmf::CharacterSpace::rows), to
@@ -228,12 +229,17 @@ int catalogue_command(int argc, char** argv) {
             };
             std::map<std::string, Space7> spaces;
             voa::engine::Db rc(rcftp, voa::engine::Db::Mode::read_only);
+            if (rc.meta("schema_version").value_or("") != "8")
+                throw std::runtime_error(rcftp + " is not at schema 8 (voa-admin rcft migrate-voas; doc/schema8.md)");
             {
                 voa::engine::Stmt q(rc, "SELECT s.content_key, s.label, s.c, m.content_key, m.n_selfdual, m.n_pairs, v.id, v.a, v.label "
                                         "FROM character_vector v JOIN character_space s ON s.id = v.space_id JOIN modular_data m ON m.id = s.md_id "
                                         "WHERE v.status != 'open' ORDER BY s.id, v.id");
-                voa::engine::Stmt w(rc, "SELECT x.content_key, x.name, COALESCE(x.name_tex, ''), x.family, x.construction, x.label FROM voa_realization r "
-                                        "JOIN voa x ON x.id = r.voa_id WHERE r.vector_id = ?1 ORDER BY x.id");
+                // rcft.db 8: one partner per VOA of the vector (any number of them), under its primary construction
+                // (the view voa_shown); the further constructions of a VOA are the same VOA and add no partner
+                voa::engine::Stmt w(rc, "SELECT x.content_key, x.name, COALESCE(x.name_tex, ''), x.family, x.construction, x.label FROM voa_shown x "
+                                        "WHERE x.id IN (SELECT c.voa_id FROM realization r JOIN construction c ON c.id = r.construction_id "
+                                        "WHERE r.vector_id = ?1) ORDER BY x.id");
                 while (q.step()) {
                     auto& sp = spaces[q.col_text(0)];
                     sp.key = q.col_text(0);

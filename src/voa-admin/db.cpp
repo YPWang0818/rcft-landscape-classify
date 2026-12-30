@@ -7,7 +7,9 @@
 //       bootstrap_data 3 = vector.orbit_size, 4 = the scan indexes; rcft 2 = character_vector.orbit_size,
 //       rcft 3 = completeness 'counted' and character_space.candidate_count (the table is rebuilt: one transaction),
 //       rcft 4 = names and families by doc/voa-names.md (voa rebuilt), rcft 5 = the table retired_label (empty),
-//       rcft 6 = admissible counts and candidate_state (character_space rebuilt again; counted spaces 'pending')
+//       rcft 6 = admissible counts and candidate_state (character_space rebuilt again; counted spaces 'pending').
+//       Schema 8 (VOAs and constructions) is a migration of its own, from schema 7 and with archive.db:
+//       voa-admin rcft migrate-voas (doc/schema8.md).
 //   voa-admin db orbit-reduce --path bootstrap_data.db [--dry-run 1]
 //       One vector per Aut(datum) orbit (Part I, Sec. 2.6): in every result the vectors that are
 //       not the smallest of their orbit are deleted and the representative gets orbit_size. An orbit whose
@@ -178,18 +180,14 @@ std::string remark_of(const std::string& old, const std::string& family) {
 // name, name_tex and family are computed from the construction (lib/charlib/naming, discriminators over the whole
 // table), and the remark of the old name is added to the reference (remark_of). Returns a report.
 json rebuild_voa(Db& db) {
-    const std::string sql(schema_sql("rcft"));
-    const std::string head = "CREATE TABLE voa (";
-    const auto b = sql.find(head);
-    const auto e = b == std::string::npos ? b : sql.find("\n);", b);
-    if (e == std::string::npos) throw std::runtime_error("schema/rcft.sql: no CREATE TABLE voa");
-    std::string ddl = sql.substr(b, e + 3 - b);
-    ddl.replace(0, head.size(), "CREATE TABLE voa_v4 (");
-    std::vector<std::string> indexes;
-    for (size_t p = sql.find("CREATE INDEX "); p != std::string::npos; p = sql.find("CREATE INDEX ", p + 1)) {
-        const std::string stmt = sql.substr(p, sql.find(';', p) - p);
-        if (stmt.find(" ON voa(") != std::string::npos) indexes.push_back(stmt);
-    }
+    // the table `voa` of schema 4 to 7 (schema/rcft.sql now declares the one of schema 8, where a row is a VOA and
+    // the constructions are rows of `construction`: voa-admin rcft migrate-voas)
+    const std::string ddl =
+        "CREATE TABLE voa_v4 (id INTEGER PRIMARY KEY, label TEXT NOT NULL UNIQUE, content_key TEXT NOT NULL UNIQUE, name TEXT NOT NULL, "
+        "name_tex TEXT, c TEXT NOT NULL, family TEXT NOT NULL CHECK (family IN ('holomorphic', 'exotic', 'minimal', 'minimal-D', 'minimal-E', "
+        "'affine', 'affine-ext', 'lattice', 'parafermion', 'product', 'extension', 'orbifold', 'commutant')), construction TEXT NOT NULL, "
+        "reference TEXT);";
+    const std::vector<std::string> indexes;
     struct Row {
         std::int64_t id;
         std::string label, key, name, tex, c, family, construction;
@@ -267,16 +265,13 @@ json rebuild_voa(Db& db) {
     return report;
 }
 
-// rcft schema 5: the table retired_label and its index, as schema/rcft.sql declares them (created empty)
+// rcft schema 5: the table retired_label and its index as schema 5 to 7 had them (created empty; schema 8 rebuilds
+// the table with its foreign key and triggers: voa-admin rcft migrate-voas)
 void add_retired_label(Db& db) {
-    const std::string sql(schema_sql("rcft"));
-    const auto b = sql.find("CREATE TABLE retired_label (");
-    const auto e = b == std::string::npos ? b : sql.find("\n);", b);
-    const auto ib = sql.find("CREATE INDEX retired_label_key ");
-    if (e == std::string::npos || ib == std::string::npos) throw std::runtime_error("schema/rcft.sql: no retired_label");
     Transaction tx(db);
-    db.exec(sql.substr(b, e + 3 - b));
-    db.exec(sql.substr(ib, sql.find(';', ib) + 1 - ib));
+    db.exec("CREATE TABLE retired_label (label TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK (kind IN ('voa', 'vector')), replaced_by TEXT, "
+            "content_key TEXT NOT NULL, reason TEXT NOT NULL, retired_at TEXT NOT NULL);");
+    db.exec("CREATE INDEX retired_label_key ON retired_label(kind, content_key);");
     Stmt s(db, "UPDATE meta SET value = '5' WHERE key = 'schema_version' AND CAST(value AS INTEGER) < 5");
     s.run();
     tx.commit();

@@ -4,7 +4,8 @@
 // rank-one factor ((E8)_1, the c = 16 and 24 holomorphic VOAs) is left out: such a factor adds no gluing equation
 // (as known_partners of the Python original). Partner and target data are compared by exact content keys; the theories' own modular
 // data come from catalogue.db (md_content_key, row_map, modular_datum). A theory with the characters of an earlier
-// one (same_characters_as) adds no gluing equation of its own and is skipped.
+// one (same_characters_as) adds no gluing equation of its own and is skipped, unless the earlier one is itself left out
+// by skip_families: then it stands for those characters (one theory per set of equal characters among those kept).
 #include <string>
 #include <vector>
 
@@ -32,6 +33,9 @@ struct PartnerOptions {
     std::vector<int> totals = {8, 16, 24};
     // theory families left out as factors (e.g. "exotic": V_Haagerup)
     std::vector<std::string> skip_families;
+    // also the theories with the characters of an earlier one (same_characters_as). Gluing leaves them out: equal
+    // characters give the same gluing equation. The identification takes them: they can be another VOA.
+    bool with_same_characters = false;
 };
 
 // target: canonical modular data (the db/mtc.json record order); c: its central charge.

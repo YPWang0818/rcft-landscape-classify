@@ -20,7 +20,9 @@ bootstrap workers resume from their checkpoints, so an interrupted run is contin
   merge      a snapshot of db/bootstrap_data.db (scripts/snapshot-db.py) merged into db/rcft.db, db/candidates.db and
              db/archive.db (scripts/update-rcft-db.py); --seed first merges the known VOAs of the catalogue
              (scripts/seed-known-voas.py); --counts then counts the admissible points of every certified box
-             (scripts/archive-boxes.py --local, scripts/count-admissible.py, scripts/set-space-counts.py)
+             (scripts/archive-boxes.py --local, scripts/count-admissible.py, scripts/set-space-counts.py). The merge
+             needs rcft.db at schema 8: a work directory of version 1.0 (schema 7) is migrated once with
+             scripts/migrate-schema8.py (--rehearse DIR, then --apply)
 Logs go to DIR/logs/. The summary (JSON) is printed at the end.
 """
 from __future__ import annotations
@@ -185,7 +187,11 @@ def main() -> int:
         run([py, scripts / "update-rcft-db.py", "--snapshot", snap] + common, out=f"logs/merge-{ts}.json")
         rep = json.loads(pathlib.Path(f"logs/merge-{ts}.json").read_text())
         summary["merge"] = {k: rep[k] for k in ("added", "updated", "deleted")} | {
-            k: len(rep[k]) for k in ("merged", "blocked", "conflicts", "refused_deletions")}
+            k: len(rep[k]) for k in ("merged", "blocked", "conflicts", "refused_deletions")} | {
+            "pending_constructions": len(rep.get("occupied_vectors", {}).get("pending", [])),
+            "same_characters_ok": rep.get("same_characters", {}).get("ok")}
+        if rep.get("counts"):  # three different numbers: vectors with a VOA, VOAs, constructions
+            summary["counts"] = {k: rep["counts"].get(k) for k in ("vectors_with_a_voa", "voas", "constructions")}
         if a.counts:
             run([py, scripts / "archive-boxes.py", "--local", db, "--archive", "db/archive.db"], out=f"logs/boxes-{ts}.json")
             run([py, scripts / "count-admissible.py", "run", f"logs/admissible-{ts}.jsonl", "--rcft", "db/rcft.db",

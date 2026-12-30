@@ -14,7 +14,21 @@
 //                                          the whole set. "canonical" is the canonical form of the construction
 //                                          (naming.hpp): equal for two specs only if they are one construction, hence
 //                                          one VOA; "" for a described construction. Never shown, never stored.
+//                                          Each name also has "construction_form" (the form by construction alone),
+//                                          "identities" (the proven identities and rules "canonical" used) and
+//                                          "current_group" (the whole current group of a simple-current extension,
+//                                          null otherwise: rcft.db 8, construction.current_group). An item can carry
+//                                          "set": items with one value are named together, apart from the others.
+//                                          --rcft DB: with the identities of that database (schema 8).
 //   charlib name SPEC                      the name of one construction, without discriminators
+//   charlib identities [--depth N]         the proven identities (data/voa/identities.json; doc/voa-names.md, "Proven
+//                                          identities"), each checked: its sides get one canonical form, and their
+//                                          characters agree as multisets of (h, N coefficients). Equal characters
+//                                          are necessary, not sufficient: an identity holds by its reference. Exit 1
+//                                          when a check fails; a side charlib cannot build is "checked": false.
+//   charlib split [--depth N] SPEC         the rule e8-split on one construction: the product it equals (or
+//                                          "splits": false), with the same check on characters
+// VOA_IDENTITIES=FILE replaces the identity table for one call (to try an identity before it is recorded).
 //   charlib model-check [--depth N] FILE   FILE [{"name": catalogue model, "specs": [spec, ...]}, ...]: the first spec
 //                                          of each that reproduces the model's stored weights and rows through N
 //                                          terms, with the reasons of the others
@@ -25,12 +39,15 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 
 #include "charlib/charlib.hpp"
 #include "charlib/naming.hpp"
 #include "core/flint.hpp"
+#include "engine/sqlite.hpp"
+#include "voas.hpp"
 
 namespace {
 
@@ -58,6 +75,20 @@ json table_json(const voa::charlib::CharTable& t) {
     return {{"spec_id", t.spec_id}, {"c", t.c.str()}, {"depth", t.depth}, {"modules", mods}};
 }
 
+// c and the multiset of (h, the first `depth` coefficients) of a table: equal keys = equal characters as multisets
+std::string multiset_key(const voa::charlib::CharTable& t, int depth) {
+    std::vector<std::string> rows;
+    for (const auto& m : t.modules) {
+        std::string r = m.h.str() + ":";
+        for (int n = 0; n < depth && n < static_cast<int>(m.coeffs.size()); ++n) r += m.coeffs[static_cast<size_t>(n)].str() + ",";
+        rows.push_back(r);
+    }
+    std::sort(rows.begin(), rows.end());
+    std::string out = t.c.str() + "|";
+    for (const auto& r : rows) out += r + ";";
+    return out;
+}
+
 std::string kind_of(const json& spec) {
     std::string k = spec.value("kind", std::string("?"));
     if (k == "c8" && spec.contains("recipe")) k += "/" + spec["recipe"].value("kind", std::string("?"));
@@ -79,22 +110,47 @@ int charlib_command(int argc, char** argv) {
             i += 2;
         }
         if (sub == "names") {
+            // --rcft DB: the identities of that database (schema 8), not the built-in table
+            for (int a = 1; a + 1 < argc; ++a)
+                if (std::strcmp(argv[a], "--rcft") == 0) {
+                    voa::engine::Db db(argv[a + 1], voa::engine::Db::Mode::read_only);
+                    voa::admin::use_identities_of(db);
+                }
             const json in = json::parse(std::cin);
-            std::vector<json> specs;
-            for (const auto& x : in) specs.push_back(x.at("spec"));
-            const auto set = voa::charlib::voa_names(specs);
-            json names = json::array(), unresolved = json::array();
-            long described = 0;
-            for (size_t k = 0; k < specs.size(); ++k) {
-                const auto& v = set.names[k];
-                described += v.described();
-                names.push_back({{"key", in[k].at("key")}, {"name", v.name}, {"name_tex", v.described() ? json() : json(v.tex)},
-                                 {"family", v.family}, {"error", v.error}, {"canonical", v.canonical}});
+            // "set": the constructions with one value are named together (discriminators over that set); without it
+            // all are one set
+            std::map<std::string, std::vector<size_t>> sets;
+            std::vector<std::string> order;
+            for (size_t k = 0; k < in.size(); ++k) {
+                const std::string st = in[k].contains("set") ? in[k].at("set").dump() : std::string();
+                if (!sets.count(st)) order.push_back(st);
+                sets[st].push_back(k);
             }
-            for (const auto& g : set.unresolved) {
-                json ks = json::array();
-                for (size_t k : g) ks.push_back(in[k].at("key"));
-                unresolved.push_back(ks);
+            json names = json::array(), unresolved = json::array();
+            for (size_t k = 0; k < in.size(); ++k) names.push_back(nullptr);
+            long described = 0;
+            for (const auto& st : order) {
+                const auto& idx = sets.at(st);
+                std::vector<json> specs;
+                for (size_t k : idx) specs.push_back(in[k].at("spec"));
+                const auto set = voa::charlib::voa_names(specs);
+                for (size_t q = 0; q < idx.size(); ++q) {
+                    const auto& v = set.names[q];
+                    described += v.described();
+                    const auto status = voa::charlib::current_group_status(specs[q]);
+                    const auto& g = status.group;
+                    names[idx[q]] = {{"key", in[idx[q]].at("key")}, {"name", v.name}, {"name_tex", v.described() ? json() : json(v.tex)},
+                                     {"family", v.family}, {"error", v.error}, {"canonical", v.canonical},
+                                     {"construction_form", v.construction_form}, {"identities", v.identities},
+                                     {"current_group", g ? json(g->group) : json()}};
+                    // null group and a reason: the group is NOT decided (which is not "no group")
+                    if (!status.undecided.empty()) names[idx[q]]["current_group_undecided"] = status.undecided;
+                }
+                for (const auto& g : set.unresolved) {
+                    json ks = json::array();
+                    for (size_t q : g) ks.push_back(in[idx[q]].at("key"));
+                    unresolved.push_back(ks);
+                }
             }
             std::printf("%s\n", json{{"names", names}, {"unresolved", unresolved}, {"described", described}}.dump().c_str());
             return 0;
@@ -102,10 +158,71 @@ int charlib_command(int argc, char** argv) {
         if (sub == "name" && i < argc) {
             const auto v = voa::charlib::voa_name(json::parse(slurp(argv[i])));
             std::printf("%s\n", json{{"name", v.name}, {"name_tex", v.described() ? json() : json(v.tex)}, {"family", v.family},
-                                      {"error", v.error}, {"canonical", v.canonical}}
+                                      {"error", v.error}, {"canonical", v.canonical}, {"construction_form", v.construction_form},
+                                      {"identities", v.identities}}
                                       .dump()
                                       .c_str());
             return 0;
+        }
+        if (sub == "identities") {
+            // every identity of the table: do its sides get one canonical form, and do their characters agree
+            const json table = voa::charlib::identities();
+            json out = json::array();
+            long bad = 0, unchecked = 0;
+            for (const auto& e : table.value("identities", json::array())) {
+                json sides = json::array();
+                std::set<std::string> forms;
+                std::vector<std::string> tables;
+                std::string why;
+                for (const auto& sd : e.at("sides")) {
+                    const auto v = voa::charlib::voa_name(sd.at("spec"));
+                    forms.insert(v.canonical);
+                    json x = {{"name", v.name}, {"canonical", v.canonical}, {"construction_form", v.construction_form}};
+                    try {
+                        tables.push_back(multiset_key(voa::charlib::build(sd.at("spec"), depth), depth));
+                    } catch (const std::exception& ex) {
+                        x["build_error"] = ex.what();
+                        if (why.empty()) why = std::string("a side does not build: ") + ex.what();
+                    }
+                    sides.push_back(x);
+                }
+                json ch = {{"depth", depth}};
+                if (!why.empty()) {
+                    ch["checked"] = false;
+                    ch["why"] = why;
+                    ++unchecked;
+                } else {
+                    ch["checked"] = true;
+                    ch["agree"] = std::set<std::string>(tables.begin(), tables.end()).size() == 1;
+                    if (!ch["agree"].get<bool>()) ++bad;
+                }
+                const bool one = forms.size() == 1 && !forms.begin()->empty();
+                if (!one) ++bad;
+                out.push_back({{"id", e.at("id")}, {"statement", e.value("statement", std::string())}, {"basis", e.value("basis", std::string())},
+                               {"reference", e.value("reference", std::string())}, {"sides", sides}, {"one_canonical_form", one},
+                               {"characters", ch}});
+            }
+            std::printf("%s\n", json{{"identities", out}, {"rules", table.value("rules", json::array())},
+                                      {"symmetries", table.value("symmetries", json::array())}, {"failed", bad}, {"unchecked", unchecked},
+                                      {"note", "an identity holds by its reference; equal characters are necessary, not sufficient"},
+                                      {"ok", bad == 0}}
+                                      .dump(1)
+                                      .c_str());
+            return bad ? 1 : 0;
+        }
+        if (sub == "split" && i < argc) {
+            // the rule e8-split on one construction: the product it equals, and the characters of both
+            const json spec = json::parse(slurp(argv[i]));
+            const auto sp = voa::charlib::split_spec(spec);
+            json o = {{"name", voa::charlib::voa_name(spec).name}, {"splits", sp.has_value()}};
+            if (sp) {
+                o["product"] = *sp;
+                o["product_name"] = voa::charlib::voa_name(*sp).name;
+                o["characters"] = {{"depth", depth}, {"agree", multiset_key(voa::charlib::build(spec, depth), depth) ==
+                                                                  multiset_key(voa::charlib::build(*sp, depth), depth)}};
+            }
+            std::printf("%s\n", o.dump(1).c_str());
+            return sp && !o["characters"]["agree"].get<bool>() ? 1 : 0;
         }
         if (sub == "kinds") {
             for (const auto& k : voa::charlib::kinds()) std::printf("%s\n", k.c_str());

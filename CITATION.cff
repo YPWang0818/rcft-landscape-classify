@@ -3,7 +3,7 @@ message: "If you use this software, please cite the paper below."
 title: "rcft-landscape-classify: an exact engine for candidate characters of rational VOAs from modular data"
 type: software
 license: MIT
-version: "1.0"
+version: "1.1"
 repository-code: "https://github.com/YPWang0818/rcft-landscape-classify"
 authors:
   - family-names: Wang

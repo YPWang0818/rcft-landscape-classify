@@ -21,8 +21,8 @@ For every modular datum of the [Anyon Atlas](https://arxiv.org/abs/2610.25439) u
    minimal models, lattices, simple-current extensions, orbifolds, commutants, …) and a catalogue of known theories
    built from it;
 6. **merges** everything into exact SQLite databases: `rcft.db` (modular data, character spaces, identified vectors,
-   VOAs), `candidates.db` (the open candidates in compressed blocks) and `archive.db` (excluded vectors with their
-   certificates, the certified boxes, and a record of where every result came from).
+   VOAs and their constructions), `candidates.db` (the open candidates in compressed blocks) and `archive.db`
+   (excluded vectors with their certificates, the certified boxes, and a record of where every result came from).
 
 All mathematics is done in C/C++ (FLINT and its Arb ball arithmetic, HiGHS, SDPB); a few small Python scripts drive
 the steps. Every verdict is exact or certified: floating-point LPs only propose proofs and prune searches with a
@@ -43,9 +43,9 @@ quoted in the paper, read the paper's own account of how that number was obtaine
 Part II, *The Landscape of Rational Conformal Field Theories II: Constructing VOAs* (same authors), has its own
 companion repository, [rcft-landscape-provenance](https://github.com/YPWang0818/rcft-landscape-provenance). The
 exotic VOAs that this engine knows by theorem (`data/charlib/exotic.json`) are those of Part II, and their
-entries cite it.
+entries cite it; the one other entry, `A1,1^A4` at c = 1, cites the literature.
 
-## Assumptions and known issues
+## Assumptions
 
 **What the results assume.** Besides the theorems cited in Part I, two assumptions enter the exclusions by gluing:
 
@@ -55,16 +55,21 @@ entries cite it.
 
 A candidate excluded only by gluing is excluded under these two assumptions.
 
-**Known issue in v1.0: one character vector, one VOA.** The database schema of this version (rcft.db, schema 7) stores at most
-one vertex operator algebra per character vector, and one row of the table `voa` per construction. In consequence:
+## Changes in version 1.1
 
-- when a second construction arrives for a character vector that already has one, the merge (`scripts/update-rcft-db.py`) can
-  drop it or record it as the same algebra, even when the two are different algebras with the same characters;
-- counts of "VOAs" in `rcft.db` are counts of constructions: an algebra with two known constructions is counted twice.
+A character vector does not determine a VOA, and version 1.1 stores what is known instead of deciding from the
+characters. In `rcft.db` (now schema 8) a row of `voa` is one VOA. Its constructions are rows of `construction`, each
+with how it is known to be that VOA (by construction, by a proven identity, by a cited theorem or by a recorded
+decision). A character vector can carry several VOAs, with what is recorded about them (different, with evidence and a
+reference, or unknown). A construction that arrives on a vector with a VOA and that nothing places is kept as a
+pending construction. The number of VOAs, the number of constructions and the number of vectors with a VOA are three
+different counts. This fixes the known issue of version 1.0, where a row of `voa` was one construction: a second
+construction on an identified vector could be dropped or recorded as the same algebra, and counts of "VOAs" were
+counts of constructions. Exclusions, candidate sets and the identification of a vector are not affected.
 
-Exclusions, candidate sets and the identification of a vector are not affected. Version 1.1 will change the schema so that
-`voa` holds one row per algebra, with its constructions and realizations in separate tables, and will migrate existing
-databases.
+A database written by version 1.0 is migrated once with `scripts/migrate-schema8.py`
+([doc/RUNNING.md](doc/RUNNING.md), "Migrating a database of version 1.0"). The schema is described in
+[doc/schema8.md](doc/schema8.md), and every change in [CHANGELOG.md](CHANGELOG.md).
 
 ## Quick start
 
@@ -83,7 +88,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt    # pytest, 
 cmake --preset deps && cmake --build --preset deps        # HiGHS, RapidJSON, Elemental, SDPB (~30 min, once)
 cmake --preset release -DRLC_TEST_PYTHON=$PWD/.venv/bin/python
 cmake --build --preset release -j4                          # ~8 min
-ctest --preset release                                      # unit, golden and script tests (35 tests, ~6 min)
+ctest --preset release                                      # unit, golden and script tests (40 tests, ~7 min)
 ctest --preset smoke                                        # the whole pipeline on 8 small targets (~10 min)
 ```
 
@@ -99,7 +104,7 @@ A target is written `<Atlas id>@<c>`:
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 HWLOC_COMPONENTS=-gl
 .venv/bin/python scripts/run-pipeline.py --work ~/rlc-first --catalogue families \
     --targets B02-00007@17,B03-00000@18 --workers 2 --sdp-jobs 2
-sqlite3 ~/rlc-first/db/rcft.db "SELECT label, name, family FROM voa ORDER BY label"   # apt install sqlite3
+sqlite3 ~/rlc-first/db/rcft.db "SELECT label, name, family FROM voa_shown ORDER BY label"   # apt install sqlite3
 ```
 
 Running the same command again resumes the run. How to choose targets, run larger windows, merge several runs and
@@ -113,11 +118,13 @@ read the databases is described in [doc/RUNNING.md](doc/RUNNING.md).
 | [doc/RUNNING.md](doc/RUNNING.md) | the pipeline step by step, targets and windows, parallelism, resuming, merging, counting, cost, reading the results |
 | [doc/architecture.md](doc/architecture.md) | how the programs fit together: modules, the job queue, scan stages, the SDPB child process |
 | [doc/db-schema.md](doc/db-schema.md) | the five databases and their conventions |
+| [doc/schema8.md](doc/schema8.md) | `rcft.db` schema 8: VOAs, their constructions, several VOAs on one character vector, queries |
 | [doc/candidate-blocks.md](doc/candidate-blocks.md) | the compressed block format of candidate and excluded sets |
 | [doc/charlib.md](doc/charlib.md) | the exact character library: specs, kinds, command line, build cache |
-| [doc/voa-names.md](doc/voa-names.md) | how a VOA is named (the grammar of `voa.name`) |
+| [doc/voa-names.md](doc/voa-names.md) | how a construction is named (the grammar of `construction.name`), the group of an extension, when two constructions are one VOA |
 | [doc/atlas-fields.md](doc/atlas-fields.md) | the Anyon Atlas records: which fields are used and where they are stored |
 | [data/README.md](data/README.md) | the data files compiled into the programs, and the Atlas input |
+| [CHANGELOG.md](CHANGELOG.md) | what changed in each version |
 | `src/<module>/README.md` | one paragraph per program |
 
 ## Repository layout
@@ -140,10 +147,12 @@ lib/               the engine, as static libraries
 src/               the programs: rh-polar-char-sdp, polar-char-sdp, mlde-extensions, character-exclude,
                    simple-voa-identification, voa-admin (administration and one-off computations),
                    voa-sdpb (the SDPB child process), voa-sleep (a test module of the engine)
-scripts/           Python drivers: run-pipeline.py, import, queue, snapshot, merge, seeding, counting
+scripts/           Python drivers: run-pipeline.py, import, queue, snapshot, merge, seeding, counting, the
+                   migration of a version-1.0 rcft.db (migrate-schema8.py, compare-schema7-8.py)
 schema/            the SQL schemas of the databases (embedded into the programs)
 config/scope.yaml  which (datum, c) targets exist
-data/              Atlas records, catalogue specs, character-library data (see data/README.md)
+data/              Atlas records, catalogue specs, character-library data, proven identities and recorded
+                   decisions on VOAs (see data/README.md)
 tests/             unit (doctest), golden (recorded SDPB solves), script (pytest) and end-to-end tests
 docker/            Dockerfile (build, test, slim runtime image)
 third_party/       vendored headers, SQLite, and the SDPB submodule (see third_party/README.md)

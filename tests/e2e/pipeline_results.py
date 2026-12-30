@@ -6,9 +6,10 @@ comparison with the expected results (exit 1 on a difference).
 
 Per target ATLAS_ID@C: `rh_vectors` and `rh_a` (the vectors of the bootstrap result, one per Aut orbit: their number
 and their coordinates a), `excluded` (by test, from
-archive.db), `consistent` (the space's candidate set in candidates.db, orbits), `identified` (rcft.db rows with a VOA),
-`names` (the VOAs on the space, sorted), `admissible` (character_space.admissible_count), `completeness`, and the
-consistent vectors `a` (sorted).
+archive.db), `consistent` (the space's candidate set in candidates.db, orbits), `identified` (vectors with a VOA),
+`names` (the VOAs on the space, each by the name of its primary construction, sorted), `constructions` (the
+constructions of those VOAs), `pending` (pending constructions on the space's vectors), `admissible`
+(character_space.admissible_count), `completeness`, and the consistent vectors `a` (sorted).
 """
 import argparse
 import json
@@ -44,10 +45,16 @@ def results(work: pathlib.Path) -> dict:
                                         (skey,)).fetchall())
         row = cd.execute("SELECT orbits FROM cand_set WHERE space_key = ? AND population = 'candidates'", (skey,)).fetchone()
         x["consistent"] = row[0] if row else 0
-        x["identified"] = rc.execute("SELECT COUNT(DISTINCT v.id) FROM character_vector v JOIN voa_realization r ON r.vector_id = v.id "
+        # rcft.db schema 8: a VOA has exactly one vector (voa_vector), shows the name of its primary construction
+        # (voa_shown), and has any number of constructions; a pending construction is no VOA
+        x["identified"] = rc.execute("SELECT COUNT(DISTINCT x.vector_id) FROM voa_vector x JOIN character_vector v ON v.id = x.vector_id "
                                      "WHERE v.space_id = ?", (sid,)).fetchone()[0]
-        x["names"] = sorted(n for (n,) in rc.execute("SELECT o.name FROM voa_realization r JOIN voa o ON o.id = r.voa_id "
-                                                     "JOIN character_vector v ON v.id = r.vector_id WHERE v.space_id = ?", (sid,)))
+        x["names"] = sorted(n for (n,) in rc.execute("SELECT o.name FROM voa_vector x JOIN voa_shown o ON o.id = x.voa_id "
+                                                     "JOIN character_vector v ON v.id = x.vector_id WHERE v.space_id = ?", (sid,)))
+        x["constructions"] = rc.execute("SELECT COUNT(*) FROM realization r JOIN character_vector v ON v.id = r.vector_id "
+                                        "WHERE v.space_id = ?", (sid,)).fetchone()[0]
+        x["pending"] = rc.execute("SELECT COUNT(*) FROM pending_construction p JOIN character_vector v ON v.id = p.vector_id "
+                                  "WHERE v.space_id = ?", (sid,)).fetchone()[0]
         x["admissible"] = adm
         pts = []
         if row and row[0]:

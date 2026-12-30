@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <functional>
 #include <map>
+#include <set>
 
 #include "core/md_ops.hpp"
 #include "nlohmann/json.hpp"
@@ -83,10 +84,15 @@ std::vector<Partner> find_partners(engine::Db& cat, const core::ModularData& tar
     // theories with known modular data
     std::vector<Factor> pool;
     {
-        engine::Stmt st(cat, "SELECT id, name, c, md_content_key, row_map, n_modules, family FROM theory WHERE md_content_key IS NOT NULL "
-                            "AND same_characters_as IS NULL");
+        // The families are filtered first, then the equal characters: a theory whose earlier twin is of a skipped
+        // family stands for their characters.
+        engine::Stmt st(cat, "SELECT id, name, c, md_content_key, row_map, n_modules, family, same_characters_as FROM theory "
+                            "WHERE md_content_key IS NOT NULL ORDER BY id");
+        std::set<std::int64_t> classes;  // the sets of equal characters that have a theory in the pool (by their first theory)
         while (st.step()) {
             if (std::find(opt.skip_families.begin(), opt.skip_families.end(), st.col_text(6)) != opt.skip_families.end()) continue;
+            const std::int64_t cls = st.col_null(7) ? st.col_int(0) : st.col_int(7);
+            if (!classes.insert(cls).second && !opt.with_same_characters) continue;
             Factor f{st.col_int(0), st.col_text(1), st.col_text(3), Fmpq(st.col_text(2)), static_cast<int>(st.col_int(5)), {}};
             for (const auto& x : json::parse(st.col_text(4))) f.row_map.push_back(x.get<int>());
             if (r % f.rank == 0) pool.push_back(std::move(f));

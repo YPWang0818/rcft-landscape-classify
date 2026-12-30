@@ -7,10 +7,12 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "charlib/charlib.hpp"
+#include "core/cyclotomic.hpp"
 
 namespace voa::charlib {
 
@@ -23,6 +25,11 @@ public:
     virtual Fmpq h(const json& lab) const = 0;
     virtual json act(const json& J, const json& lab) const;  // fusion with a simple current
     virtual json conj(const json& lab) const { return lab; }
+    // The quantum dimension S_{lab,0} / S_{0,0} of the module, exact (a cyclotomic number); nullopt where the block has
+    // no formula for it. invertible(): is the module a simple current, i.e. is its quantum dimension 1? 1 yes, 0 no,
+    // -1 not decided by this block (doc/voa-names.md, "The group of an extension").
+    virtual std::optional<core::Cyclo> qdim(const json& lab) const;
+    int invertible(const json& lab) const;
     json vacuum() const;                                     // min (h, str) as in the Python original
     Series series(const json& lab, int n) const;             // cached, exactly n terms
 
@@ -35,6 +42,9 @@ private:
 };
 
 const Block& block(const std::string& key);
+// The global dimension D^2 = the sum of the squares of the quantum dimensions of the block's modules, exact; nullopt
+// where a module has no qdim().
+std::optional<core::Cyclo> global_dimension2(const Block& b);
 
 // Blocks made at runtime (the coset blocks of branching rules, lib/charlib/work): labels with a weight and a series
 // function, deepened on demand. register_block keeps the first block registered under a key (as register of the Python original).

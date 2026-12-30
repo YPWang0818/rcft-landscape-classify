@@ -10,6 +10,8 @@
 #include <cctype>
 #include <functional>
 #include <map>
+#include <memory>
+#include <mutex>
 #include <numeric>
 #include <regex>
 #include <set>
@@ -26,6 +28,7 @@
 #pragma GCC diagnostic pop
 #include "charlib/work.hpp"
 #include "charlib_data.hpp"
+#include "voa_data.hpp"
 #include "core/sha256.hpp"
 
 namespace voa::charlib {
@@ -47,6 +50,14 @@ struct Node {
     std::string ident;             // canonical form only: the sha256 of the spec part of a construction that the name and
                                    // the discriminator do not determine ("" where they do); never shown
     std::vector<std::pair<std::string, long>> cfac;  // Prod: the canonical forms of the factors with their powers, sorted
+    // ---- only for the canonical form with the proven identities (VoaName::canonical; "Identities" below)
+    std::vector<Node> ofac;        // Prod: the factors as given, with their powers (kids merges factors of equal names)
+    std::vector<long> opow;
+    std::string ident_n;           // a commutant by a recipe of steps: the sha256 of the recipe's normal form (slots
+                                   // renamed, unused steps dropped, the declared symmetries of steps resolved); "" = ident
+    std::vector<std::string> rules;  // the ids of the declared symmetries that ident_n used
+    std::shared_ptr<Node> alt;     // the same VOA by a rule on the recipe (a commutant in a tensor power of V_E8 whose
+    std::string alt_rule;          // subalgebra's factors lie in different copies splits), and the id of that rule
 };
 
 Node atom(std::string text, std::string fam, int cls, std::vector<long> nums = {}) {
@@ -221,6 +232,8 @@ Node product(const std::vector<Node>& factors, const std::vector<long>& powers =
     }
     if (p.kids.empty()) throw std::invalid_argument("naming: an empty product");
     if (p.kids.size() == 1 && p.pows[0] == 1) return p.kids[0];
+    p.ofac = factors;
+    p.opow = powers.empty() ? std::vector<long>(factors.size(), 1) : powers;
     p.cls = 5;
     return p;
 }
@@ -489,6 +502,17 @@ Node sce_node(const std::vector<std::string>& keys, const std::vector<json>& gen
         if (atoms.size() == 1 && atoms[0].kind == Node::Atom && atoms[0].fam == "minimal") {
             const std::string& t = atoms[0].text;  // M(p,q)
             factors.push_back(minimal_atom(std::stol(t.substr(2)), std::stol(t.substr(t.find(',') + 1)), 1));
+            continue;
+        }
+        // a rank-one lattice VOA extended by currents is the lattice VOA of the larger lattice (an atom): U1(N) is
+        // V_L with L = sqrt(N) Z, its currents of order m are the classes of the multiples of sqrt(N)/m, and the
+        // extension is V_M with M = (sqrt(N)/m) Z, that is U1(N / m^2) (doc/voa-names.md, "The group of an
+        // extension", rule 7; the identity Ex(U1(16); Z2) = U1(4), reviewed by the authors)
+        if (atoms.size() == 1 && atoms[0].kind == Node::Atom && atoms[0].fam == "lattice" && atoms[0].text.rfind("U1(", 0) == 0) {
+            const long N = atoms[0].nums.at(0), m = static_cast<long>(GP.size());
+            if (N % (m * m) != 0 || (N / (m * m)) % 2 != 0)
+                throw std::invalid_argument("naming: " + str(m) + " currents of U1(" + str(N) + ") do not span an even lattice");
+            factors.push_back(u1_atom(N / (m * m)));
             continue;
         }
         std::string disc;
@@ -1181,6 +1205,199 @@ const json& model_table() {
     return t;
 }
 
+// ---------------------------------------------------------------- the group of an extension given by its modules
+// doc/voa-names.md, "The group of an extension". Ex(B; G) is written exactly when V is the direct sum of simple currents
+// of the base B (the product of the blocks), one for each element of G; G is the group they form under fusion. The
+// decision reads the vacuum module of V as a B-module (the module of the spec that holds the vacuum of every block) and
+// is exact:
+//   (a) a term with a multiplicity other than 1, or with a component whose quantum dimension is not 1 (Block::qdim, a
+//       cyclotomic number), proves that V is not such a sum: no group;
+//   (b) when every component of every term is a simple current with a known fusion (Block::act), G is the set of the
+//       terms under fusion;
+//   (c) otherwise (a component in a ref block, whose fusion rules charlib does not have): the monodromy charges
+//       Q_J(M) = h(J) + h(M) - h(J M) mod 1 of a B-module M against the simple currents J of the plain blocks grade
+//       Rep(B) by a finite abelian group. When the terms have pairwise different charges, G is taken to be the group
+//       of the charges: by a criterion under review (doc/voa-names.md, "The group of an extension"), every term is
+//       then a simple current;
+//   (d) else the question is not decided: std::invalid_argument, so the construction is "described" and
+//       `voa-admin rcft names` fails on it. Never a guess.
+struct ExtensionGroup {
+    long modules = 0;    // the B-modules that make up V, with multiplicity
+    std::string group;   // "" : V is not a sum of simple currents of B (or V = B, modules = 1)
+    std::string reason;  // what decided it
+};
+
+thread_local std::vector<ExtensionTest>* g_extension_tests = nullptr;  // extension_tests() collects here
+
+ExtensionGroup explicit_group(const json& blocks, const json& modules) {
+    static const json refs = json::parse(data::ledger_refs).at("refs");
+    const size_t nb = blocks.size();
+    std::vector<const Block*> bl(nb, nullptr);  // nullptr: a ref block
+    json vac = json::array();
+    for (size_t i = 0; i < nb; ++i) {
+        const json& b = blocks[i];
+        if (b.is_string()) {
+            bl[i] = &block(b.get<std::string>());
+            vac.push_back(bl[i]->vacuum());
+        } else if (b.is_object() && b.value("kind", std::string()) == "ref") {
+            // the vacuum of an identified table: its primary of weight 0
+            const json& hf = refs.at(b.at("table").get<std::string>()).at("h_full");
+            long v = -1;
+            for (size_t j = 0; j < hf.size(); ++j)
+                if (Fmpq(hf[j].get<std::string>()).is_zero()) {
+                    if (v >= 0) throw std::invalid_argument("naming: a ref block with two primaries of weight 0");
+                    v = static_cast<long>(j);
+                }
+            if (v < 0) throw std::invalid_argument("naming: a ref block without a primary of weight 0");
+            vac.push_back(v);
+        } else {
+            throw std::invalid_argument("naming: an explicit block " + b.dump());
+        }
+    }
+    // a label in the block's own form (a minimal-model label has two): the vacuum acts as the identity
+    auto norm = [&](size_t i, const json& lab) {
+        if (!bl[i]) return json(lab.get<long>());
+        try {
+            return bl[i]->act(vac[i], lab);
+        } catch (const std::invalid_argument&) {
+            return lab;
+        }
+    };
+    auto has_fusion = [&](size_t i, const json& lab) {
+        try {
+            bl[i]->act(lab, vac[i]);
+            return true;
+        } catch (const std::invalid_argument&) {
+            return false;
+        }
+    };
+    auto tuple_of = [&](const json& term) {
+        const json& labs = term.at(0);
+        if (labs.size() != nb) throw std::invalid_argument("naming: an explicit term without one label for every block");
+        json t = json::array();
+        for (size_t i = 0; i < nb; ++i) t.push_back(norm(i, labs[i]));
+        return t;
+    };
+    // the vacuum module of V
+    const json* vm = nullptr;
+    for (const auto& m : modules)
+        for (const auto& term : m)
+            if (tuple_of(term) == vac) {
+                if (vm) throw std::invalid_argument("naming: the vacuum of the base occurs twice in the explicit modules");
+                vm = &m;
+            }
+    if (!vm) throw std::invalid_argument("naming: no explicit module holds the vacuum of the base");
+    ExtensionGroup out;
+    std::vector<json> T;
+    bool simple_mult = true;
+    for (const auto& term : *vm) {
+        const json& mj = term.at(1);
+        const long mult = mj.is_string() ? std::stol(mj.get<std::string>()) : mj.get<long>();
+        if (mult < 1) throw std::invalid_argument("naming: a multiplicity below 1 in the vacuum module of an explicit spec");
+        out.modules += mult;
+        const json t = tuple_of(term);
+        simple_mult = simple_mult && mult == 1 && std::find(T.begin(), T.end(), t) == T.end();
+        T.push_back(t);
+    }
+    if (out.modules == 1) {
+        out.reason = "the vacuum module is the vacuum of the base: V is the base";
+        return out;
+    }
+    if (!simple_mult) {
+        out.reason = "a module of the base occurs more than once";
+        return out;
+    }
+    // (a) a component that is not a simple current
+    bool all_fusion = true;
+    for (const auto& t : T)
+        for (size_t i = 0; i < nb; ++i) {
+            if (t[i] == vac[i]) continue;
+            if (!bl[i]) {
+                all_fusion = false;
+                continue;
+            }
+            const int inv = bl[i]->invertible(t[i]);
+            const bool fus = has_fusion(i, t[i]);
+            if (inv == 0) {
+                if (fus) throw std::logic_error("naming: " + bl[i]->key + " has a simple-current action of " + t[i].dump() + ", whose quantum dimension is not 1");
+                out.reason = "the module " + t[i].dump() + " of " + bl[i]->key + " is not a simple current (its quantum dimension is not 1)";
+                return out;
+            }
+            all_fusion = all_fusion && fus;
+        }
+    std::vector<long> orders;
+    if (all_fusion) {
+        // (b) the terms under fusion
+        auto mul = [&](const json& x, const json& y) {
+            json z = json::array();
+            for (size_t i = 0; i < nb; ++i) z.push_back(bl[i] ? bl[i]->act(x[i], y[i]) : vac[i]);
+            return z;
+        };
+        for (const auto& x : T)
+            for (const auto& y : T)
+                if (std::find(T.begin(), T.end(), mul(x, y)) == T.end())
+                    throw std::invalid_argument("naming: the simple currents of an explicit extension are not closed under fusion");
+        for (const auto& x : T) {
+            json y = x;
+            long o = 1;
+            while (y != vac) {
+                y = mul(x, y);
+                if (++o > static_cast<long>(T.size())) throw std::logic_error("naming: a simple current of an explicit extension has no finite order");
+            }
+            orders.push_back(o);
+        }
+        out.reason = "every module is a simple current of the base; the group is theirs under fusion";
+    } else {
+        // (c) the charges against the simple currents of the plain blocks (a criterion under review). The criterion is
+        // about a VOA: V must be an algebra in Rep(B). What can be checked of that here is checked first, exactly:
+        // every term of the vacuum module has an integral conformal weight (a spec whose "vacuum module" has a term of
+        // weight 1/2 is no VOA, and its charges would decide nothing). A spec that is no VOA for another reason is not
+        // seen here: it is the build of the spec and the modular data of its row that show it.
+        for (const auto& t : T) {
+            Fmpq w(0);
+            for (size_t i = 0; i < nb; ++i)
+                w = w + (bl[i] ? bl[i]->h(t[i]) : Fmpq(refs.at(blocks[i].at("table").get<std::string>()).at("h_full").at(t[i].get<size_t>()).get<std::string>()));
+            if (!w.mod(Fmpq(1)).is_zero())
+                throw std::invalid_argument("naming: a module of the vacuum module of an explicit spec has the weight " + w.str() +
+                                            ", which is no integer: the spec is no VOA, and the charges decide nothing");
+        }
+        std::vector<std::vector<Fmpq>> Q(T.size());
+        for (size_t i = 0; i < nb; ++i) {
+            if (!bl[i]) continue;
+            for (const auto& J : bl[i]->labels()) {
+                if (J == vac[i] || !has_fusion(i, J)) continue;
+                for (size_t t = 0; t < T.size(); ++t)
+                    Q[t].push_back((bl[i]->h(J) + bl[i]->h(T[t][i]) - bl[i]->h(bl[i]->act(J, T[t][i]))).mod(Fmpq(1)));
+            }
+        }
+        auto key = [](const std::vector<Fmpq>& q) {
+            std::string k;
+            for (const auto& x : q) k += x.str() + "|";
+            return k;
+        };
+        std::set<std::string> seen;
+        for (const auto& q : Q) seen.insert(key(q));
+        if (seen.size() != T.size())
+            throw std::invalid_argument("naming: the group of an explicit extension is not decided: a module of a block without known fusion "
+                                        "rules, and the charges against the simple currents of the other blocks do not separate the modules");
+        for (const auto& x : Q)
+            for (const auto& y : Q) {
+                std::vector<Fmpq> z;
+                for (size_t j = 0; j < x.size(); ++j) z.push_back((x[j] + y[j]).mod(Fmpq(1)));
+                if (!seen.count(key(z))) throw std::invalid_argument("naming: the charges of the modules of an explicit extension are not a group");
+            }
+        for (const auto& q : Q) {
+            long o = 1;
+            for (const auto& x : q) o = std::lcm(o, static_cast<long>(fmpz_get_ui(fmpq_denref(x.get()))));
+            orders.push_back(o);
+        }
+        out.reason = "the modules have pairwise different charges against the simple currents of the base: each is a simple current "
+                     "by a criterion under review";
+    }
+    out.group = group_structure(orders);
+    return out;
+}
+
 Node explicit_node(const json& blocks, const json& modules) {
     if (blocks.size() == 1 && blocks[0].is_string()) {
         const std::string key = blocks[0].get<std::string>();
@@ -1213,7 +1430,354 @@ Node explicit_node(const json& blocks, const json& modules) {
         else if (b.is_object() && b.value("kind", std::string()) == "ref") fs.push_back(from_spec(refs.at(b.at("table").get<std::string>()).at("spec")));
         else throw std::invalid_argument("naming: an explicit block " + b.dump());
     }
-    return with_ident(make(Node::Ext, {product(fs)}), {{"blocks", blocks}, {"modules", modules}});
+    const ExtensionGroup g = explicit_group(blocks, modules);
+    if (g.modules == 1) return product(fs);  // the trivial group is not written: V is the base, a product
+    Node n = with_ident(make(Node::Ext, {product(fs)}, g.group), {{"blocks", blocks}, {"modules", modules}});
+    if (g_extension_tests) g_extension_tests->push_back({plain(n), g.modules, g.group, g.reason});
+    return n;
+}
+
+// ================================================================ identities: the table, normal forms of recipes
+// doc/voa-names.md, "Proven identities": two constructions can be one VOA without being equal by construction. What is
+// known is data (data/voa/identities.json, embedded): sets of constructions that are one VOA by a theorem, each with its
+// reference, and the symmetries of steps of a recipe. With them the canonical form of a construction (VoaName::
+// canonical) is computed at the level of factors, so a product inherits the identities of its factors. Nothing here
+// changes a name: the name is a function of the spec alone.
+using Multi = std::map<std::string, long>;  // the canonical factors of a construction with their powers
+
+struct IdTable {
+    struct Hit {
+        Multi to;        // the factors of the representative of the side's class
+        std::string id;  // the identities of the class
+        bool operator==(const Hit& o) const { return to == o.to && id == o.id; }
+    };
+    std::map<std::string, Hit> single;  // the form of a side that is one factor (and not the representative)
+    struct ProdRule {
+        Multi from, to;  // a side that is a product (and not the representative): its factors -> the representative's
+        std::string id;
+        bool operator==(const ProdRule& o) const { return from == o.from && to == o.to && id == o.id; }
+    };
+    std::vector<ProdRule> prod;
+    // a rule name, or "ambient:<name>" -> the positions of its children (of the ambient's slots) that an automorphism
+    // of the parent interchanges, and the id of that statement
+    std::map<std::string, std::pair<std::vector<size_t>, std::string>> symmetric;
+    std::set<std::string> off;  // ids left out ("off" of the data: to see whether an equality needs an identity or a rule)
+};
+const IdTable& id_table();
+Node from_recipe(const json& r);
+
+struct RecipeStep {
+    json rule;
+    std::vector<std::string> par, chi;
+};
+struct CosetRecipe {
+    std::string amb;
+    std::vector<std::string> roots, sub;
+    std::vector<RecipeStep> steps;
+    std::vector<json> ext;     // the generators of the extension: one label for every slot of sub
+    std::vector<char> needed;  // the steps the subalgebra depends on (a step none of whose children leads to a slot of sub
+                               // does not change the commutant)
+};
+CosetRecipe read_coset(const json& r) {
+    CosetRecipe x;
+    x.amb = r.at("ambient").get<std::string>();
+    for (const auto& sl : ambient_slots(x.amb)) x.roots.push_back(sl.first);
+    for (const auto& st : r.at("steps"))
+        x.steps.push_back({st.at(0), st.at(1).get<std::vector<std::string>>(), st.at(2).get<std::vector<std::string>>()});
+    x.sub = r.at("sub").get<std::vector<std::string>>();
+    if (r.contains("ext")) x.ext = label_tuples(r.at("ext"));
+    std::set<std::string> need(x.sub.begin(), x.sub.end());
+    x.needed.assign(x.steps.size(), 0);
+    for (size_t i = x.steps.size(); i-- > 0;) {
+        bool any = false;
+        for (const auto& c : x.steps[i].chi) any = any || need.count(c);
+        if (!any) continue;
+        x.needed[i] = 1;
+        for (const auto& q : x.steps[i].par) need.insert(q);
+    }
+    return x;
+}
+
+// The normal form of a coset recipe (a commutant given by an ambient VOA, steps that split slots into smaller ones, and
+// the slots of the subalgebra): the steps the subalgebra depends on, in an order fixed by the slots they use; every
+// slot named by its place (the ambient's slots keep the ambient's names, the children of the k-th step are s<n>); the
+// slots of the subalgebra in the order of their making, with the labels of the extension's generators. Where the table
+// declares children of a rule (or slots of the ambient) interchangeable, the least form over the exchanges is taken;
+// `used` gets the ids of the declarations that changed it. Two recipes with one normal form are one construction.
+json coset_normal(const json& r, std::vector<std::string>* used = nullptr) {
+    const IdTable& T = id_table();
+    const CosetRecipe x = read_coset(r);
+    struct Choice {
+        long step;  // -1: the slots of the ambient
+        std::vector<size_t> pos, perm;
+        std::string id;
+    };
+    std::vector<Choice> choices;
+    auto declared = [&](const std::string& key, size_t n, long step) {
+        const auto it = T.symmetric.find(key);
+        if (it == T.symmetric.end()) return;
+        for (size_t q : it->second.first)
+            if (q >= n) return;
+        choices.push_back({step, it->second.first, it->second.first, it->second.second});
+    };
+    declared("ambient:" + x.amb, x.roots.size(), -1);
+    for (size_t i = 0; i < x.steps.size(); ++i)
+        if (x.needed[i] && x.steps[i].rule.is_string()) declared(x.steps[i].rule.get<std::string>(), x.steps[i].chi.size(), static_cast<long>(i));
+    {  // too many exchanges to try: none is resolved (the form is still a form, it only identifies less)
+        double total = 1;
+        for (const auto& ch : choices)
+            for (size_t q = 2; q <= ch.pos.size(); ++q) total *= static_cast<double>(q);
+        if (total > 5040) choices.clear();
+    }
+    auto sigma = [&](long step, size_t q) {
+        for (const auto& ch : choices)
+            if (ch.step == step)
+                for (size_t a = 0; a < ch.pos.size(); ++a)
+                    if (ch.pos[a] == q) return ch.perm[a];
+        return q;
+    };
+    auto build = [&]() {
+        std::map<std::string, std::string> nm;  // the recipe's slot -> its name in the normal form
+        std::map<std::string, size_t> made;     // name -> the order of making
+        for (size_t q = 0; q < x.roots.size(); ++q) nm[x.roots[q]] = x.roots[sigma(-1, q)];
+        for (const auto& name : x.roots) made.emplace(name, made.size());
+        json steps = json::array();
+        std::vector<char> done(x.steps.size(), 0);
+        long k = 0;
+        for (;;) {
+            long pick = -1;
+            std::vector<size_t> best;
+            for (size_t i = 0; i < x.steps.size(); ++i) {
+                if (!x.needed[i] || done[i]) continue;
+                std::vector<size_t> key;
+                bool ready = true;
+                for (const auto& q : x.steps[i].par) {
+                    const auto it = nm.find(q);
+                    ready = ready && it != nm.end();
+                    if (ready) key.push_back(made.at(it->second));
+                }
+                if (ready && (pick < 0 || key < best)) {
+                    pick = static_cast<long>(i);
+                    best = key;
+                }
+            }
+            if (pick < 0) break;
+            const RecipeStep& st = x.steps[static_cast<size_t>(pick)];
+            done[static_cast<size_t>(pick)] = 1;
+            json par = json::array(), chi = json::array();
+            for (const auto& q : st.par) par.push_back(nm.at(q));
+            std::vector<std::string> names;
+            for (size_t q = 0; q < st.chi.size(); ++q) names.push_back("s" + str(++k));
+            for (size_t q = 0; q < st.chi.size(); ++q) nm[st.chi[q]] = names[sigma(pick, q)];
+            for (const auto& name : names) {
+                made.emplace(name, made.size());
+                chi.push_back(name);
+            }
+            steps.push_back(json::array({st.rule, par, chi}));
+        }
+        for (size_t i = 0; i < x.steps.size(); ++i)
+            if (x.needed[i] && !done[i]) throw std::invalid_argument("naming: a step of a coset recipe uses a slot that no step makes");
+        std::vector<size_t> order(x.sub.size());
+        std::iota(order.begin(), order.end(), 0);
+        for (const auto& q : x.sub)
+            if (!nm.count(q)) throw std::invalid_argument("naming: no slot " + q);
+        std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) { return made.at(nm.at(x.sub[a])) < made.at(nm.at(x.sub[b])); });
+        json sub = json::array(), ext = json::array();
+        for (size_t i : order) sub.push_back(nm.at(x.sub[i]));
+        for (const auto& g : x.ext) {
+            json y = json::array();
+            for (size_t i : order) y.push_back(g.at(i));
+            ext.push_back(y);
+        }
+        return json{{"kind", "coset"}, {"ambient", x.amb}, {"steps", steps}, {"sub", sub}, {"ext", ext.empty() ? json(nullptr) : ext}};
+    };
+    const json plain_form = build();
+    json best = plain_form;
+    std::string best_s = best.dump();
+    std::vector<std::string> best_ids;
+    std::function<void(size_t)> rec = [&](size_t i) {
+        if (i == choices.size()) {
+            const json f = build();
+            const std::string fs = f.dump();
+            if (fs < best_s) {
+                best = f;
+                best_s = fs;
+                best_ids.clear();
+                for (const auto& ch : choices)
+                    if (ch.perm != ch.pos) best_ids.push_back(ch.id);
+            }
+            return;
+        }
+        std::sort(choices[i].perm.begin(), choices[i].perm.end());
+        do rec(i + 1);
+        while (std::next_permutation(choices[i].perm.begin(), choices[i].perm.end()));
+        choices[i].perm = choices[i].pos;
+    };
+    if (!choices.empty()) rec(0);
+    if (used) *used = best_ids;
+    return best;
+}
+
+// do the generators' group split over the parts (part[i] = the part of block i)? i.e. is the projection of every
+// element to every part an element
+bool group_splits(const std::vector<std::string>& keys, const std::vector<json>& gens, const std::vector<std::string>& part) {
+    if (gens.empty()) return true;
+    json vac = json::array();
+    for (const auto& k : keys) vac.push_back(block(k).vacuum());
+    const std::vector<json> G = current_group(keys, gens);
+    std::set<std::string> in_G;
+    for (const auto& g : G) in_G.insert(g.dump());
+    const std::set<std::string> parts(part.begin(), part.end());
+    for (const auto& g : G)
+        for (const auto& P : parts) {
+            json y = vac;
+            for (size_t i = 0; i < keys.size(); ++i)
+                if (part[i] == P) y[i] = g.at(i);
+            if (!in_G.count(y.dump())) return false;
+        }
+    return true;
+}
+// the generators restricted to the blocks idx, the trivial and the repeated ones left out
+json restricted_generators(const std::vector<std::string>& keys, const std::vector<json>& gens, const std::vector<size_t>& idx) {
+    json out = json::array();
+    std::set<std::string> seen;
+    for (const auto& g : gens) {
+        json y = json::array();
+        bool trivial = true;
+        for (size_t i : idx) {
+            y.push_back(g.at(i));
+            trivial = trivial && g.at(i) == block(keys[i]).vacuum();
+        }
+        if (!trivial && seen.insert(y.dump()).second) out.push_back(y);
+    }
+    return out;
+}
+
+const json E8_SPEC = {{"kind", "holomorphic"}, {"c", 8}, {"V1", "E8,1"}};
+
+// The rule "e8-split" (a rule on the recipe, not a list): Com(U_1 x ... x U_k, V_E8^k) with U_i in the i-th copy of
+// V_E8 is the tensor product of the Com(U_i, V_E8), because the commutant of a tensor product of subalgebras of the
+// tensor factors is the tensor product of the commutants. It applies to a coset recipe in a tensor power of V_E8 when
+// every step the subalgebra depends on stays in one copy and the group of the extension is the product of its parts
+// on the copies. Returns the factors as specs (a copy that holds nothing of the subalgebra gives V_E8), or nothing.
+std::optional<std::vector<json>> coset_split_specs(const json& r) {
+    try {
+        const CosetRecipe x = read_coset(r);
+        if (x.amb != "E8^2" && x.amb != "E8^3") return std::nullopt;
+        std::map<std::string, std::string> root_of;
+        for (const auto& q : x.roots) root_of[q] = q;
+        std::vector<std::string> step_root(x.steps.size());
+        for (size_t i = 0; i < x.steps.size(); ++i) {
+            if (!x.needed[i]) continue;
+            std::string R;
+            for (const auto& q : x.steps[i].par) {
+                const auto it = root_of.find(q);
+                if (it == root_of.end()) return std::nullopt;
+                if (!R.empty() && R != it->second) return std::nullopt;  // a step across two copies (a diagonal subalgebra)
+                R = it->second;
+            }
+            step_root[i] = R;
+            for (const auto& c : x.steps[i].chi) root_of[c] = R;
+        }
+        const auto slot = run_steps(x.amb, r.at("steps")).first;
+        std::vector<std::string> keys, part;
+        for (const auto& q : x.sub) {
+            keys.push_back(slot.at(q));
+            part.push_back(root_of.at(q));
+        }
+        if (!group_splits(keys, x.ext, part)) return std::nullopt;
+        std::vector<json> out;
+        for (const auto& R : x.roots) {
+            std::vector<size_t> idx;
+            for (size_t i = 0; i < x.sub.size(); ++i)
+                if (part[i] == R) idx.push_back(i);
+            if (idx.empty()) {
+                out.push_back(E8_SPEC);
+                continue;
+            }
+            auto rename = [&](const std::string& q) { return q == R ? std::string("E8a") : q; };
+            json steps = json::array(), sub = json::array();
+            for (size_t i = 0; i < x.steps.size(); ++i) {
+                if (!x.needed[i] || step_root[i] != R) continue;
+                json par = json::array();
+                for (const auto& q : x.steps[i].par) par.push_back(rename(q));
+                steps.push_back(json::array({x.steps[i].rule, par, x.steps[i].chi}));
+            }
+            for (size_t i : idx) sub.push_back(rename(x.sub[i]));
+            const json ext = restricted_generators(keys, x.ext, idx);
+            out.push_back({{"kind", "c8"}, {"recipe", {{"kind", "coset"}, {"ambient", "E8"}, {"steps", steps}, {"sub", sub},
+                                                         {"ext", ext.empty() ? json(nullptr) : ext}}}});
+        }
+        return out;
+    } catch (const std::exception&) {
+        return std::nullopt;  // a recipe the rule cannot read is left as it is
+    }
+}
+
+// The same rule for a commutant in V_E8^2 given by coroots (kind e16_commutant): it splits when the coroots of every
+// simple factor lie in one copy.
+std::optional<std::vector<json>> e16_split_specs(const json& s) {
+    try {
+        const auto keys = s.at("blocks").get<std::vector<std::string>>();
+        const json& fs = s.at("factors");
+        if (keys.size() != fs.size()) return std::nullopt;
+        const std::vector<json> gens = label_tuples(s.value("generators", json::array()));
+        auto zero = [](const json& v) { return v.is_string() ? Fmpq(v.get<std::string>()) == Fmpq(0) : v.get<long>() == 0; };
+        std::vector<std::string> part;
+        for (const auto& f : fs) {
+            bool in0 = false, in1 = false;
+            for (const auto& cr : f.at("coroots")) {
+                if (cr.size() != 16) return std::nullopt;
+                for (size_t q = 0; q < 16; ++q) (q < 8 ? in0 : in1) = (q < 8 ? in0 : in1) || !zero(cr.at(q));
+            }
+            if (in0 == in1) return std::nullopt;  // a factor across the two copies (or nowhere)
+            part.push_back(in0 ? "0" : "1");
+        }
+        if (!group_splits(keys, gens, part)) return std::nullopt;
+        std::vector<json> out;
+        for (const char* P : {"0", "1"}) {
+            std::vector<size_t> idx;
+            for (size_t i = 0; i < keys.size(); ++i)
+                if (part[i] == P) idx.push_back(i);
+            if (idx.empty()) {
+                out.push_back(E8_SPEC);
+                continue;
+            }
+            json blocks = json::array(), factors = json::array();
+            for (size_t i : idx) {
+                blocks.push_back(keys[i]);
+                json f = {{"series", fs[i].at("series")}, {"n", fs[i].at("n")}, {"level", fs[i].at("level")}, {"coroots", json::array()}};
+                for (const auto& cr : fs[i].at("coroots")) {
+                    json half = json::array();
+                    for (size_t q = 0; q < 8; ++q) half.push_back(cr.at((P[0] == '0' ? 0 : 8) + q));
+                    f["coroots"].push_back(half);
+                }
+                factors.push_back(f);
+            }
+            out.push_back({{"kind", "e8_commutant"}, {"blocks", blocks}, {"generators", restricted_generators(keys, gens, idx)}, {"factors", factors}});
+        }
+        return out;
+    } catch (const std::exception&) {
+        return std::nullopt;
+    }
+}
+
+// a node with the split of its recipe as the same VOA (Node::alt)
+Node with_split(Node n, const std::optional<std::vector<json>>& parts) {
+    if (!parts || id_table().off.count("e8-split")) return n;
+    std::vector<Node> fs;
+    for (const auto& q : *parts) fs.push_back(from_spec(q));
+    n.alt = std::make_shared<Node>(product(fs));
+    n.alt_rule = "e8-split";
+    return n;
+}
+
+// The normal form of a commutant in V_E8 given by coroots: the block key and the coroots of every simple factor, and
+// the generators of the extension as label tuples. The c8 recipe and the native spec of one embedding have one form.
+std::string e8_commutant_form(const std::vector<std::string>& keys, const json& factors, const std::vector<json>& gens) {
+    json fs = json::array();
+    for (size_t i = 0; i < factors.size(); ++i) fs.push_back({{"key", i < keys.size() ? keys[i] : factor_key(factors[i])}, {"coroots", factors[i].at("coroots")}});
+    return core::sha256_hex(json{{"kind", "e8_commutant"}, {"factors", fs}, {"generators", gens}}.dump());
 }
 
 Node manual_node(const json& spec) {
@@ -1259,14 +1823,18 @@ Node from_recipe(const json& r) {
                 for (const auto& x : c) g.push_back(x.is_number() ? json::array({x}) : x);
                 gens.push_back(g);
             }
-        return with_ident(make(Node::Com, {sce_node(keys, gens), v_e8()}), r);
+        Node n = with_ident(make(Node::Com, {sce_node(keys, gens), v_e8()}), r);
+        n.ident_n = e8_commutant_form(keys, r.at("factors"), gens);
+        return n;
     }
     if (k == "coset") {
         const std::string amb = r.at("ambient").get<std::string>();
         const auto [slot, text] = run_steps(amb, r.at("steps"));
         std::vector<std::string> keys;
         for (const auto& nm : r.at("sub")) keys.push_back(slot.at(nm.get<std::string>()));
-        return with_ident(make(Node::Com, {sce_node(keys, r.contains("ext") ? label_tuples(r.at("ext")) : std::vector<json>{}), ambient_node(amb)}, "", text), r);
+        Node n = with_ident(make(Node::Com, {sce_node(keys, r.contains("ext") ? label_tuples(r.at("ext")) : std::vector<json>{}), ambient_node(amb)}, "", text), r);
+        n.ident_n = core::sha256_hex(coset_normal(r, &n.rules).dump());
+        return with_split(n, coset_split_specs(r));
     }
     if (k == "product_manual") {
         const json& m = r.at("manual");
@@ -1339,13 +1907,22 @@ Node from_spec(const json& s) {
     if (k == "exotic") {
         const std::string id = s.at("id").get<std::string>();
         const json& e = exotic_entry(id);
-        return with_ident(atom(e.at("name").get<std::string>(), "exotic", 4, {e.at("paper").get<long>()}), canonical_spec(s));
+        // "family": a VOA of a standard family known by theorem (its entry cites the theorem).
+        // "paper" (the candidate number of Part II) orders the atoms of this kind in a product; it is null for a VOA
+        // that is not a candidate of Part II (a1a4), which then comes first.
+        const std::vector<long> no = e.at("paper").is_null() ? std::vector<long>{} : std::vector<long>{e.at("paper").get<long>()};
+        return with_ident(atom(e.at("name").get<std::string>(), e.value("family", std::string("exotic")), 4, no), canonical_spec(s));
     }
     // The constructions from here on are not determined by their name and discriminator (an embedding, an
     // automorphism, a list of modules): each keeps the identity of its own spec in the canonical form.
     const json self = canonical_spec(s);
-    if (k == "e8_commutant") return with_ident(make(Node::Com, {sce_node(blocks(), gens()), v_e8()}), self);
-    if (k == "e16_commutant") return with_ident(make(Node::Com, {sce_node(blocks(), gens()), v_e8_2()}, "", e16_indices(s.at("factors"))), self);
+    if (k == "e8_commutant") {
+        Node n = with_ident(make(Node::Com, {sce_node(blocks(), gens()), v_e8()}), self);
+        n.ident_n = e8_commutant_form(blocks(), s.at("factors"), gens());
+        return n;
+    }
+    if (k == "e16_commutant")
+        return with_split(with_ident(make(Node::Com, {sce_node(blocks(), gens()), v_e8_2()}, "", e16_indices(s.at("factors"))), self), e16_split_specs(s));
     if (k == "d16_commutant") return with_ident(make(Node::Com, {sce_node(blocks(), gens()), v_d16()}), self);
     if (k == "ambient_commutant") {
         const std::string amb = s.at("ambient").get<std::string>();
@@ -1360,8 +1937,21 @@ Node from_spec(const json& s) {
         return with_ident(make(Node::Com, {product(sub), orb}), self);
     }
     if (k == "u1_coset_extension") {
-        const Node com = make(Node::Com, {u1_atom(s.at("lattice").get<long>()), block_node(s.at("block").get<std::string>())});
-        return with_ident(make(Node::Ext, {com}, "Z" + str(static_cast<long>(s.at("extension").size()))), self);
+        const long N = s.at("lattice").get<long>();
+        const Node com = make(Node::Com, {u1_atom(N), block_node(s.at("block").get<std::string>())});
+        // The extension is by the modules M^0_e of the commutant, e the charges of the spec: they fuse by adding the
+        // charges mod N (lib/charlib/inner_orbifold.cpp, build_u1_coset), so G is the subgroup of Z_N they form; a list
+        // that is not a subgroup is refused. The structure comes from the orders of the elements, as everywhere.
+        std::set<long> E;
+        for (const auto& e : s.at("extension")) E.insert(((e.get<long>() % N) + N) % N);
+        std::vector<long> orders;
+        for (long x : E) {
+            for (long y : E)
+                if (!E.count((x + y) % N)) throw std::invalid_argument("naming: the charges of a u1_coset_extension are not a subgroup of Z_" + str(N));
+            orders.push_back(N / std::gcd(N, x));
+        }
+        if (!E.count(0) || E.size() < 2) throw std::invalid_argument("naming: a u1_coset_extension by no current");
+        return with_ident(make(Node::Ext, {com}, group_structure(orders)), self);
     }
     if (k == "inner_orbifold") {
         const json& h = s.at("h");
@@ -1392,6 +1982,391 @@ Node from_spec(const json& s) {
         return with_ident(make(Node::Ext, {atom("PF(A2," + str(kk) + ")", "parafermion", 3, {1, 0, 2, kk})}, "Z" + str(kk / g)), self);
     }
     throw std::invalid_argument("naming: no name for the construction kind '" + k + "'");
+}
+
+// ================================================================ the whole current group of a construction
+// doc/voa-names.md, "The group of an extension", rule 6 and "The whole group of a construction". A construction that is
+// a simple-current extension of the product of the blocks its spec lists has ONE group, the group of all its currents,
+// whatever the name does with it: the name splits it over the parts (rule 5) and writes a part as an atom (rule 7:
+// M(p,q)_D, U1(N / m^2)), so the whole group cannot be read off the name. It is computed here from the spec, never
+// from the name. A group is a list of invariant factors in standard form; the direct product of groups is taken
+// through the elementary divisors (prime powers).
+std::string group_product(const std::vector<std::string>& groups) {
+    std::map<long, std::vector<long>> ex;  // prime -> the exponents of its cyclic factors
+    for (const auto& g : groups) {
+        for (size_t pos = 0; pos < g.size();) {
+            size_t e = g.find('x', pos);
+            if (e == std::string::npos) e = g.size();
+            long d = std::stol(g.substr(pos + 1, e - pos - 1));
+            for (long p = 2; d > 1; ++p) {
+                long k = 0;
+                while (d % p == 0) {
+                    d /= p;
+                    ++k;
+                }
+                if (k) ex[p].push_back(k);
+            }
+            pos = e + 1;
+        }
+    }
+    size_t nf = 0;
+    for (auto& [p, e] : ex) {
+        std::sort(e.rbegin(), e.rend());
+        nf = std::max(nf, e.size());
+    }
+    std::vector<long> d(nf, 1);
+    for (const auto& [p, e] : ex)
+        for (size_t j = 0; j < e.size(); ++j)
+            for (long t = 0; t < e[j]; ++t) d[j] *= p;
+    std::sort(d.begin(), d.end());
+    std::string out;
+    for (long x : d) out += (out.empty() ? "Z" : "xZ") + str(x);
+    return out;
+}
+
+// the group that the stored generators of a simple-current extension generate, over ALL its blocks ("" trivial)
+std::string sce_whole_group(const std::vector<std::string>& keys, const std::vector<json>& gens) {
+    if (gens.empty()) return "";
+    const std::vector<json> G = current_group(keys, gens);
+    if (G.size() <= 1) return "";
+    json vac = json::array();
+    for (const auto& k : keys) vac.push_back(block(k).vacuum());
+    std::vector<long> orders;
+    for (const auto& x : G) {
+        json y = x;
+        long o = 1;
+        while (y != vac) {
+            json z = json::array();
+            for (size_t q = 0; q < keys.size(); ++q) z.push_back(block(keys[q]).act(x[q], y[q]));
+            y = z;
+            if (++o > static_cast<long>(G.size())) throw std::logic_error("naming: an element of the current group has no finite order");
+        }
+        orders.push_back(o);
+    }
+    return group_structure(orders);
+}
+
+struct Whole {
+    std::string group;                 // "" : no currents at this level (a block, a product of blocks, another kind)
+    std::vector<std::string> blocks;   // the block keys of the base
+    bool lookup = true;                // false: a part of the base is not a block of charlib (no D^2 by a formula)
+};
+Whole whole_of_spec(const json& s);
+Whole whole_join(const std::vector<Whole>& parts) {
+    Whole w;
+    std::vector<std::string> gs;
+    for (const auto& p : parts) {
+        if (!p.group.empty()) gs.push_back(p.group);
+        w.blocks.insert(w.blocks.end(), p.blocks.begin(), p.blocks.end());
+        w.lookup = w.lookup && p.lookup;
+    }
+    w.group = group_product(gs);
+    return w;
+}
+Whole whole_of_explicit(const json& blocks, const json& modules) {
+    Whole w;
+    for (const auto& b : blocks) {
+        if (b.is_string()) w.blocks.push_back(b.get<std::string>());
+        else w.lookup = false;  // a ref block: only its characters are built
+    }
+    const ExtensionGroup g = explicit_group(blocks, modules);
+    if (g.modules > 1) {
+        w.group = g.group;
+        if (g.group.empty()) w.lookup = false;  // an extension that is not by simple currents: a part of a base, not blocks
+    }
+    return w;
+}
+Whole whole_of_recipe(const json& r) {
+    const std::string k = r.at("kind").get<std::string>();
+    if (k == "sce") {
+        Whole w;
+        w.blocks = r.at("blocks").get<std::vector<std::string>>();
+        w.group = sce_whole_group(w.blocks, label_tuples(r.value("generators", json::array())));
+        return w;
+    }
+    if (k == "product") {
+        std::vector<Whole> parts;
+        for (const auto& f : r.at("factors")) parts.push_back(whole_of_recipe(f));
+        return whole_join(parts);
+    }
+    if (k == "explicit") return whole_of_explicit(r.at("blocks"), r.at("modules"));
+    if (k == "product_manual") {  // a manual theory times blocks (from_recipe): the group of the manual theory's lowering
+        const json& m = r.at("manual");
+        const std::string src = m.at(0).get<std::string>();
+        json ms = {{"kind", "manual"}, {"source", src}, {"c", m.at(2).get<std::string>()}, {"n1", std::stol(m.at(3).get<std::string>())},
+                   {"theory", m.at(4).get<std::string>()}};
+        if (src == "isolated") {
+            ms["id"] = std::stol(m.at(1).get<std::string>());
+            ms["family"] = nullptr;
+        } else {
+            ms["id"] = nullptr;
+            ms["family"] = m.at(1).get<std::string>();
+        }
+        std::vector<Whole> parts{whole_of_spec(ms)};
+        if (r.contains("blocks"))
+            for (const auto& b : r.at("blocks")) {
+                Whole leaf;
+                leaf.blocks.push_back(b.get<std::string>());
+                parts.push_back(leaf);
+            }
+        return whole_join(parts);
+    }
+    // the recipes whose outermost step is no extension of blocks (a lattice, an orbifold, a commutant, a proper name):
+    // no group, by the definition of the column. Listed by name: a recipe kind that from_recipe names and this list
+    // does not have is an error, never a silent NULL
+    static const std::set<std::string> none = {"lattice", "vl_plus", "lattice_orbifold", "lattice_s3", "e8_s3", "haagerup", "e8_commutant", "coset"};
+    if (!none.count(k)) throw std::logic_error("naming: the whole current group of the c8 recipe kind '" + k + "' is not defined in whole_of_recipe");
+    Whole w;
+    w.lookup = false;
+    return w;
+}
+Whole whole_of_spec(const json& s) {
+    const std::string k = s.at("kind").get<std::string>();
+    Whole w;
+    if (k == "affine") {
+        w.blocks.push_back(s.at("g").get<std::string>() + "," + str(s.at("k").get<long>()));
+        return w;
+    }
+    if (k == "holomorphic") return w;  // no block, D^2 = 1
+    if (k == "product") {
+        std::vector<Whole> parts;
+        for (const auto& f : s.at("factors")) parts.push_back(whole_of_spec(f));
+        return whole_join(parts);
+    }
+    if (k == "c8") return whole_of_recipe(s.at("recipe"));
+    if (k == "catalogue") {
+        std::vector<Whole> parts;
+        for (const auto& m : s.at("models")) {
+            const json& t = model_table().at(m.get<std::string>());
+            if (t.contains("leaf") && t.at("leaf").is_string()) {
+                Whole leaf;
+                leaf.blocks.push_back(t.at("leaf").get<std::string>());
+                parts.push_back(leaf);
+            } else if (t.contains("spec") && t.at("spec").is_object()) parts.push_back(whole_of_spec(t.at("spec")));
+            else throw std::invalid_argument("naming: the catalogue model " + m.get<std::string>() + " has no construction");
+        }
+        return whole_join(parts);
+    }
+    if (k == "manual") {
+        static const json recipes = json::parse(data::manual_recipes).at("recipes");
+        const std::string id = spec_id(s);
+        if (!recipes.contains(id)) throw std::invalid_argument("naming: no recipe for the manual theory");
+        return whole_of_spec(recipes.at(id).at("lowered"));
+    }
+    if (k == "explicit") return whole_of_explicit(s.at("blocks"), s.at("modules"));
+    w.lookup = false;  // from here on the base is not a product of blocks
+    if (k == "u1_coset_extension" || k == "sl3_parafermion_extension") {
+        const Node n = from_spec(s);  // the group of the outermost extension, as the name has it
+        if (n.kind == Node::Ext) w.group = n.group;
+        return w;
+    }
+    // the kinds whose outermost step is no simple-current extension of blocks (a proper name, a commutant, an orbifold,
+    // an extension that is not by simple currents): no group, by the definition of the column. Listed by name: a kind
+    // that from_spec names and this list does not have is an error, never a silent NULL
+    static const std::set<std::string> none = {"exotic", "e8_commutant", "e16_commutant", "d16_commutant", "ambient_commutant", "orbifold_commutant",
+                                               "inner_orbifold", "so3_orbifold", "fixed_point_subalgebra", "mirror_extension"};
+    if (!none.count(k)) throw std::logic_error("naming: the whole current group of the construction kind '" + k + "' is not defined in whole_of_spec");
+    return w;
+}
+
+// ================================================================ identities: the canonical form with them
+thread_local const IdTable* tl_table = nullptr;          // the table in use while one is being built on this thread
+thread_local std::set<std::string>* tl_used = nullptr;   // collects the identities and rules a canonical form uses
+
+std::string join(const Multi& m) {
+    std::string s;
+    for (const auto& [c, p] : m) s += (s.empty() ? "" : " x ") + canon_power(c, p);
+    return s;
+}
+long n_factors(const Multi& m) {
+    long n = 0;
+    for (const auto& [c, p] : m) n += p;
+    return n;
+}
+
+// The canonical factors of a construction with the identities: as canon(), and
+//   - a commutant by a recipe is taken by the normal form of its recipe (Node::ident_n) or by the split of its recipe
+//     (Node::alt);
+//   - a construction whose form is a side of an identity is replaced by the representative of its class (root_identity
+//     = false leaves the root alone: the forms of the sides themselves, when the table is built);
+//   - in a product, the factors of a side that is a product are replaced likewise.
+Multi cid(const Node& n, bool root_identity = true) {
+    if (n.kind == Node::Text) return {};
+    if (n.alt) {
+        if (tl_used) tl_used->insert(n.alt_rule);
+        return cid(*n.alt, root_identity);
+    }
+    const IdTable& T = id_table();
+    if (n.kind == Node::Prod) {
+        Multi m;
+        for (size_t i = 0; i < n.ofac.size(); ++i)
+            for (const auto& [c, q] : cid(n.ofac[i])) m[c] += q * n.opow[i];
+        if (root_identity)
+            for (const auto& rule : T.prod)
+                for (int guard = 0;; ++guard) {
+                    bool has = !rule.from.empty();
+                    for (const auto& [c, q] : rule.from) {
+                        const auto it = m.find(c);
+                        has = has && it != m.end() && it->second >= q;
+                    }
+                    if (!has) break;
+                    if (guard > 1000) throw std::logic_error("naming: an identity between products does not terminate");
+                    for (const auto& [c, q] : rule.from)
+                        if ((m[c] -= q) == 0) m.erase(c);
+                    for (const auto& [c, q] : rule.to) m[c] += q;
+                    if (tl_used) tl_used->insert(rule.id);
+                }
+        return m;
+    }
+    if (n.kind == Node::Atom && n.text == "V_E8^2" && n.ident.empty()) return {{"V_E8", 2}};
+    const bool normal = !n.ident_n.empty();
+    if (normal && tl_used) tl_used->insert(n.rules.begin(), n.rules.end());
+    const std::string id = normal ? "#" + n.ident_n : n.ident.empty() ? "" : "#" + n.ident;
+    const std::string disc = n.disc.empty() || normal ? "" : "[" + n.disc + "]";  // the steps are in the normal form
+    std::string s;
+    switch (n.kind) {
+        case Node::Atom:
+            s = n.text + id;
+            break;
+        case Node::Ext:
+            s = "Ex(" + join(cid(n.kids[0])) + (n.group.empty() ? "" : "; " + n.group) + ")" + disc + id;
+            break;
+        case Node::Orb:
+            s = "(" + join(cid(n.kids[0])) + ")^" + n.group + disc + id;
+            break;
+        case Node::Com:
+            s = "Com(" + join(cid(n.kids[0])) + ", " + join(cid(n.kids[1])) + ")" + disc + id;
+            break;
+        default:
+            break;
+    }
+    if (root_identity)
+        if (const auto it = T.single.find(s); it != T.single.end()) {
+            if (tl_used) tl_used->insert(it->second.id);
+            return it->second.to;
+        }
+    return {{s, 1}};
+}
+
+struct TableState {
+    std::mutex mu;
+    json source;  // the table as data; null: the embedded data/voa/identities.json
+    std::shared_ptr<const IdTable> table;
+};
+TableState& table_state() {
+    static TableState st;
+    return st;
+}
+const json& embedded_identities() {
+    static const json j = json::parse(data::identities);
+    return j;
+}
+
+// The table from the data. Each identity lists the constructions ("sides", any number) that are one VOA. The classes
+// are the sets of sides joined by identities (two identities that share a side make one class). The representative
+// of a class is the side with the most factors (so that a product inherits it factor by factor), the first listed
+// among equals. The forms of the sides depend on the table through their own parts, so the table is built again until
+// it no longer changes.
+std::shared_ptr<const IdTable> build_table(const json& src) {
+    auto cur = std::make_shared<IdTable>();
+    for (const auto& x : src.value("off", json::array())) cur->off.insert(x.get<std::string>());
+    for (const auto& sy : src.value("symmetries", json::array())) {
+        if (cur->off.count(sy.at("id").get<std::string>())) continue;
+        const std::string key = sy.contains("rule") ? sy.at("rule").get<std::string>() : "ambient:" + sy.at("ambient").get<std::string>();
+        std::vector<size_t> pos = sy.at("interchangeable").get<std::vector<size_t>>();
+        std::sort(pos.begin(), pos.end());
+        cur->symmetric[key] = {pos, sy.at("id").get<std::string>()};
+    }
+    struct Side {
+        std::string id;
+        json spec;
+    };
+    std::vector<Side> sides;
+    std::vector<std::pair<size_t, size_t>> range;  // per identity: its sides
+    for (const auto& e : src.value("identities", json::array())) {
+        if (cur->off.count(e.at("id").get<std::string>())) continue;
+        const size_t a = sides.size();
+        for (const auto& sd : e.at("sides")) sides.push_back({e.at("id").get<std::string>(), sd.at("spec")});
+        if (sides.size() - a < 2) throw std::runtime_error("identities: " + e.at("id").get<std::string>() + " needs at least two sides");
+        range.emplace_back(a, sides.size());
+    }
+    struct Restore {
+        const IdTable* table;
+        std::set<std::string>* used;
+        ~Restore() {
+            tl_table = table;
+            tl_used = used;
+        }
+    } restore{tl_table, tl_used};
+    tl_used = nullptr;
+    for (int round = 0; round < 16; ++round) {
+        tl_table = cur.get();
+        std::vector<Multi> forms;
+        for (size_t i = 0; i < sides.size(); ++i) {
+            Multi f;
+            try {
+                f = cid(from_spec(sides[i].spec), false);
+            } catch (const std::exception& e) {
+                throw std::runtime_error("identities: " + sides[i].id + ": a side has no canonical form: " + e.what());
+            }
+            if (f.empty()) throw std::runtime_error("identities: " + sides[i].id + ": a side has no canonical form");
+            forms.push_back(f);
+        }
+        std::vector<size_t> up(sides.size());
+        std::iota(up.begin(), up.end(), 0);
+        std::function<size_t(size_t)> find = [&](size_t i) { return up[i] == i ? i : up[i] = find(up[i]); };
+        auto unite = [&](size_t a, size_t b) {
+            a = find(a);
+            b = find(b);
+            if (a != b) up[std::max(a, b)] = std::min(a, b);
+        };
+        for (const auto& [a, b] : range)
+            for (size_t i = a + 1; i < b; ++i) unite(a, i);
+        std::map<std::string, size_t> first;
+        for (size_t i = 0; i < sides.size(); ++i) {
+            const auto [it, fresh] = first.emplace(join(forms[i]), i);
+            if (!fresh) unite(it->second, i);
+        }
+        auto next = std::make_shared<IdTable>();
+        next->symmetric = cur->symmetric;
+        next->off = cur->off;
+        std::map<size_t, std::vector<size_t>> classes;
+        for (size_t i = 0; i < sides.size(); ++i) classes[find(i)].push_back(i);
+        for (const auto& [root, members] : classes) {
+            size_t rep = members[0];
+            std::set<std::string> ids;
+            for (size_t i : members) {
+                if (n_factors(forms[i]) > n_factors(forms[rep])) rep = i;
+                ids.insert(sides[i].id);
+            }
+            // the id of a side's rewriting: the identities that list both its form and the representative's; where
+            // the two are joined only through other sides, every identity of the class
+            std::map<std::string, std::set<std::string>> lists;  // form -> the identities with a side of that form
+            for (size_t i : members) lists[join(forms[i])].insert(sides[i].id);
+            std::set<std::string> seen{join(forms[rep])};
+            for (size_t i : members) {
+                if (!seen.insert(join(forms[i])).second) continue;
+                std::set<std::string> both;
+                for (const auto& x : lists[join(forms[i])])
+                    if (lists[join(forms[rep])].count(x)) both.insert(x);
+                std::string id;
+                for (const auto& x : both.empty() ? ids : both) id += (id.empty() ? "" : "+") + x;
+                if (n_factors(forms[i]) == 1) next->single[forms[i].begin()->first] = {forms[rep], id};
+                else next->prod.push_back({forms[i], forms[rep], id});
+            }
+        }
+        if (next->single == cur->single && next->prod == cur->prod) return next;
+        cur = next;
+    }
+    throw std::runtime_error("identities: the table does not settle (an identity whose side contains another side of its class?)");
+}
+
+const IdTable& id_table() {
+    if (tl_table) return *tl_table;
+    TableState& st = table_state();
+    std::lock_guard<std::mutex> lock(st.mu);
+    if (!st.table) st.table = build_table(st.source.is_null() ? embedded_identities() : st.source);
+    return *st.table;
 }
 
 // ================================================================ TeX from the plain name
@@ -1669,7 +2644,15 @@ VoaName finish(const Node& n) {
     const auto t = tex_of(v.name);
     if (!t) throw std::logic_error("naming: the name '" + v.name + "' does not parse");
     v.tex = *t;
-    v.canonical = canon(n);
+    v.construction_form = canon(n);
+    std::set<std::string> used;
+    struct Collect {
+        std::set<std::string>* old;
+        ~Collect() { tl_used = old; }
+    } collect{tl_used};
+    tl_used = &used;
+    v.canonical = join(cid(n));
+    v.identities.assign(used.begin(), used.end());
     return v;
 }
 
@@ -1698,7 +2681,142 @@ std::optional<std::string> tex_of(const std::string& plain) {
     }
 }
 
+void set_identities(const json& table) {
+    TableState& st = table_state();
+    std::lock_guard<std::mutex> lock(st.mu);
+    st.source = table;
+    st.table.reset();
+}
+
+json identities() {
+    TableState& st = table_state();
+    std::lock_guard<std::mutex> lock(st.mu);
+    return st.source.is_null() ? embedded_identities() : st.source;
+}
+
+namespace {
+// every id of the table in use that is not switched off: the identities, the symmetries, and the rules of the code
+std::vector<std::string> ids_in_use(const json& table) {
+    std::set<std::string> off, all{"e8-split"};
+    for (const auto& x : table.value("off", json::array())) off.insert(x.get<std::string>());
+    for (const char* sec : {"identities", "rules", "symmetries"})
+        for (const auto& e : table.value(sec, json::array())) all.insert(e.at("id").get<std::string>());
+    std::vector<std::string> out;
+    for (const auto& x : all)
+        if (!off.count(x)) out.push_back(x);
+    return out;
+}
+// do the specs have one canonical form when, of the ids in use, only `on` are applied? The table in use is put back.
+bool one_form_with(const std::vector<json>& specs, const json& table, const std::vector<std::string>& in_use, const std::set<std::string>& on) {
+    struct Back {  // the table in use comes back, also after an exception
+        json t;
+        ~Back() { set_identities(t); }
+    } back{table};
+    json t = table;
+    t["off"] = table.value("off", json::array());
+    for (const auto& x : in_use)
+        if (!on.count(x)) t["off"].push_back(x);
+    set_identities(t);
+    try {
+        std::set<std::string> forms;
+        for (const auto& sp : specs) forms.insert(voa_name(sp).canonical);
+        return forms.size() == 1 && !forms.begin()->empty();
+    } catch (const std::exception&) {
+        return false;  // a table that cannot be built without an id: not one form without it
+    }
+}
+}  // namespace
+
+bool identities_suffice(const std::vector<json>& specs, const std::vector<std::string>& ids) {
+    const json table = identities();
+    return one_form_with(specs, table, ids_in_use(table), std::set<std::string>(ids.begin(), ids.end()));
+}
+
+// the most sets of identities tried for one question (identities_sufficient, step 2): 12 ids in use and sets of up to
+// 3 are 299 questions
+const long kIdentitySets = 5000;
+
+std::optional<std::vector<std::string>> identities_sufficient(const std::vector<json>& specs) {
+    std::set<std::string> used;  // what the canonical forms used with the whole table (a class id joins identities with '+')
+    {
+        std::set<std::string> forms;
+        for (const auto& sp : specs) {
+            const auto v = voa_name(sp);
+            forms.insert(v.canonical);
+            for (const auto& id : v.identities)
+                for (size_t a = 0, b; a <= id.size(); a = b + 1) {
+                    b = id.find('+', a);
+                    if (b == std::string::npos) b = id.size();
+                    used.insert(id.substr(a, b - a));
+                }
+        }
+        if (forms.size() != 1 || forms.begin()->empty()) return std::nullopt;
+    }
+    const json table = identities();
+    std::vector<std::string> in_use = ids_in_use(table);
+    std::sort(in_use.begin(), in_use.end());
+    // the first sufficient subset of `cand` in the stated order (fewer ids first, then the lexicographic order of the
+    // sorted ids), of at most `most` ids and within `budget` questions; nullopt: none found so
+    auto first_sufficient = [&](const std::vector<std::string>& cand, size_t most, long& budget) -> std::optional<std::vector<std::string>> {
+        const size_t n = cand.size();
+        for (size_t size = 0; size <= std::min(n, most); ++size) {
+            std::vector<size_t> idx(size);
+            std::iota(idx.begin(), idx.end(), 0);
+            for (bool more = true; more;) {
+                if (budget-- <= 0) return std::nullopt;
+                std::set<std::string> on;
+                for (size_t i : idx) on.insert(cand[i]);
+                if (one_form_with(specs, table, in_use, on)) return std::vector<std::string>(on.begin(), on.end());
+                more = false;  // the next combination of `size` indices in lexicographic order
+                for (size_t k = size; k-- > 0;)
+                    if (idx[k] != k + n - size) {
+                        ++idx[k];
+                        for (size_t j = k + 1; j < size; ++j) idx[j] = idx[j - 1] + 1;
+                        more = true;
+                        break;
+                    }
+            }
+        }
+        return std::nullopt;
+    };
+    // 1. among the ids the canonical forms used (few; always sufficient when the forms meet through them): a bound
+    long small = 1L << 20;
+    std::optional<std::vector<std::string>> bound;
+    if (used.size() <= 20) bound = first_sufficient(std::vector<std::string>(used.begin(), used.end()), used.size(), small);
+    // 2. among ALL ids in use, up to the size of that bound: the forms can meet through another, shorter way (a
+    // triangle A = B, B = C, C = A names A = B and C = A for the pair B, C; B = C alone suffices). The answer is the
+    // first sufficient set of all, by the stated order. The search is bounded (kIdentitySets questions): beyond it the
+    // set of step 1 is the answer, which is sufficient and smallest among the ids the forms use.
+    long budget = kIdentitySets;
+    if (const auto best = first_sufficient(in_use, bound ? bound->size() : in_use.size(), budget)) return best;
+    if (bound) return bound;
+    throw std::logic_error("naming: constructions with one canonical form, and no set of identities was found that gives it");
+}
+
+std::vector<std::string> identities_needed(const std::vector<json>& specs) {
+    const auto ids = identities_sufficient(specs);
+    return ids ? *ids : std::vector<std::string>{};
+}
+
+std::optional<json> split_spec(const json& spec) {
+    std::optional<std::vector<json>> parts;
+    const std::string k = spec.value("kind", std::string());
+    if (k == "c8" && spec.contains("recipe") && spec.at("recipe").value("kind", std::string()) == "coset") parts = coset_split_specs(spec.at("recipe"));
+    else if (k == "e16_commutant") parts = e16_split_specs(spec);
+    else if (k == "manual") {
+        try {
+            static const json recipes = json::parse(data::manual_recipes).at("recipes");
+            return split_spec(recipes.at(spec_id(spec)).at("lowered"));
+        } catch (const std::exception&) {
+            return std::nullopt;
+        }
+    }
+    if (!parts) return std::nullopt;
+    return json{{"kind", "product"}, {"factors", *parts}};
+}
+
 VoaName voa_name(const json& spec) {
+    (void)id_table();  // a broken identity table is an error, not a described construction
     try {
         return finish(from_spec(spec));
     } catch (const std::exception& e) {
@@ -1707,6 +2825,7 @@ VoaName voa_name(const json& spec) {
 }
 
 NameSet voa_names(const std::vector<json>& specs) {
+    (void)id_table();
     NameSet out;
     const size_t n = specs.size();
     std::vector<std::optional<Node>> nodes(n);
@@ -1752,6 +2871,42 @@ NameSet voa_names(const std::vector<json>& specs) {
             out.names[i] = described(specs[i], e.what());
         }
     }
+    return out;
+}
+
+CurrentGroupStatus current_group_status(const json& spec) {
+    CurrentGroupStatus out;
+    // a construction the naming code refuses has no name, and so no group that a name could be read with: the group
+    // is undecided for the reason the name is (an undecided test; currents of U1(N) that span no even lattice)
+    try {
+        (void)from_spec(spec);
+    } catch (const std::exception& e) {  // as voa_name: the construction is "described", and `rcft names` fails on it
+        out.undecided = std::string("the construction has no name: ") + e.what();
+        return out;
+    }
+    try {
+        const Whole w = whole_of_spec(spec);
+        if (w.group.empty()) return out;
+        CurrentGroup g;
+        g.group = w.group;
+        if (w.lookup) g.blocks = w.blocks;
+        out.group = g;
+    } catch (const std::invalid_argument& e) {
+        out.undecided = e.what();  // a ref block the charges do not separate, a model or a manual theory without a lowering
+    }  // anything else (a kind without a rule here, an element without a finite order: std::logic_error) is a bug and
+       // goes up: loud, never NULL
+    return out;
+}
+
+std::optional<CurrentGroup> current_group_of(const json& spec) { return current_group_status(spec).group; }
+
+std::vector<ExtensionTest> extension_tests(const json& spec) {
+    std::vector<ExtensionTest> out;
+    struct Scope {
+        explicit Scope(std::vector<ExtensionTest>* p) { g_extension_tests = p; }
+        ~Scope() { g_extension_tests = nullptr; }
+    } scope(&out);
+    from_spec(spec);
     return out;
 }
 

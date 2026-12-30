@@ -3,6 +3,9 @@
 // The spec names one entry of data/charlib/exotic.json: the theorem, the Atlas datum, c,
 // the vector, the name, the reference and the characters, Xi P(a) of the vector to depth 30, one module per primary
 // of the datum in canonical order (label {"primary": p}). The characters are the VOA's by the theorem.
+// An entry with "family" is a VOA of that standard family whose construction charlib does not evaluate yet (the S3
+// inner orbifold no374; a1a4, the fixed points of A1,1 under the tetrahedral group, c = 1); the family of every other
+// entry is exotic (lib/charlib/naming.cpp). "paper" is the candidate number of Part II, null for a1a4.
 #include <stdexcept>
 
 #include "charlib/charlib.hpp"
@@ -10,9 +13,13 @@
 
 namespace voa::charlib {
 
-const json& exotic_entry(const std::string& id) {
+const json& exotic_entries() {
     static const json all = json::parse(data::exotic).at("entries");
-    for (const auto& e : all)
+    return all;
+}
+
+const json& exotic_entry(const std::string& id) {
+    for (const auto& e : exotic_entries())
         if (e.at("id").get<std::string>() == id) return e;
     throw std::invalid_argument("exotic: no entry " + id + " in data/charlib/exotic.json");
 }

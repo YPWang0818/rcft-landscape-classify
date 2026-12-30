@@ -1,4 +1,4 @@
-"""The counts of rcft.db (schema 7): the admissible count of a space (raw, not reduced by Aut) with its depth and
+"""The counts of rcft.db (schema 7 and later): the admissible count of a space (raw, not reduced by Aut) with its depth and
 source, the candidate count of a counted space with its state, and scripts/set-space-counts.py."""
 import json
 import pathlib
@@ -28,7 +28,8 @@ def space(c, key, completeness, **cols):
 
 def test_count_columns():
     c = database()
-    assert c.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone() == ("7",)
+    # the count columns are those of schema 7; the file is at schema 8 (the VOA tables changed, character_space did not)
+    assert c.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone() == ("8",)
     cols = [r[1] for r in c.execute("PRAGMA table_info(character_space)")]
     assert {"candidate_count", "candidate_state", "admissible_count", "admissible_depth", "admissible_source",
             "candidate_source", "viable_count", "label_high"} <= set(cols)

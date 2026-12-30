@@ -39,6 +39,7 @@ std::string spec_id(const json& spec);   // sha256 of the canonical dump
 CharTable build(const json& spec, int n);
 // The entry of data/charlib/exotic.json of an exotic VOA known by theorem (kind_exotic.cpp); throws if there is none.
 const json& exotic_entry(const std::string& id);
+const json& exotic_entries();            // all of them, in file order
 // build() in the kind's own module order (no vacuum_first): composite kinds (product, manual) use it for their parts,
 // so their module order and labels are the original ones; the outermost build() then moves the vacuum to position 0.
 CharTable build_in_kind_order(const json& spec, int n);

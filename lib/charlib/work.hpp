@@ -81,4 +81,13 @@ struct CosetResult {
 };
 CosetResult coset_modules(const json& recipe, int n);
 
+// The vacuum module of a mirror extension V = sum_f E_f (x) C^e_f (kind mirror_extension, lib/charlib/mirror.cpp) over
+// the base E (x) Com(H, W) that its name writes: {"parent": the key of E, "children": the keys of H, "terms":
+// [{"f": a label of E, "eta": [a label of every child], "mult": the multiplicity of H(eta) in E_f}, ...]}, one term
+// E_f (x) C_eta for every eta in E_f whose branching function b_{0,eta} of the vacuum of W is not zero within the first
+// `depth` levels. A term listed is exact; a term whose branching function starts beyond `depth` is missing.
+// Also "source_blocks" and "source_order" (W is the extension of the product of these blocks by a group of that order)
+// and "source_vacuum" (every eta with b_{0,eta} not zero within `depth`: the modules of H in the vacuum module of W).
+json mirror_vacuum_terms(const json& spec, long depth);
+
 }  // namespace voa::charlib

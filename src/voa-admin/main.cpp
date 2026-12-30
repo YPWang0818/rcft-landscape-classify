@@ -1,8 +1,11 @@
 // voa-admin: the administration CLI of the engine. `voa-admin help` lists the subcommands; each source file
 // src/voa-admin/<command>.cpp documents its options.
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <fstream>
 
+#include "charlib/naming.hpp"
 #include "core/version.hpp"
 
 int mtc_check(int argc, char** argv);
@@ -58,6 +61,22 @@ int main(int argc, char** argv) {
     if (std::strcmp(cmd, "help") == 0 || std::strcmp(cmd, "--help") == 0) {
         usage(stdout);
         return 0;
+    }
+    // VOA_IDENTITIES=FILE: the identity table of this call (lib/charlib/naming.hpp), to try an identity before it is
+    // recorded in data/voa/identities.json. Said on stderr: it changes which constructions count as one VOA.
+    if (const char* f = std::getenv("VOA_IDENTITIES"); f && *f) {
+        std::ifstream in(f);
+        if (!in) {
+            std::fprintf(stderr, "voa-admin: cannot read VOA_IDENTITIES=%s\n", f);
+            return 2;
+        }
+        try {
+            voa::charlib::set_identities(voa::charlib::json::parse(in));
+        } catch (const std::exception& e) {
+            std::fprintf(stderr, "voa-admin: VOA_IDENTITIES=%s: %s\n", f, e.what());
+            return 2;
+        }
+        std::fprintf(stderr, "voa-admin: the identity table is %s, not the built-in one\n", f);
     }
     if (std::strcmp(cmd, "mtc") == 0 && argc >= 3 && std::strcmp(argv[2], "check") == 0)
         return mtc_check(argc - 3, argv + 3);

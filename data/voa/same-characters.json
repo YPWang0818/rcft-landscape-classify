@@ -1,0 +1,1096 @@
+{
+ "kind": "same-characters",
+ "about": "Character vectors that carry more than one VOA (doc/voa-names.md, \"Several VOAs on one character vector\"). A character vector does not determine a VOA. Per vector: \"voas\", the groups of rows that are one VOA (\"id\": the label of the group's first row; rows by content key, the labels and names are for the reader; a group of several rows needs \"same\": {\"how\": \"theorem\" or \"decision\", \"reference\"}), and \"relations\" between groups of any number: \"status\" different (with \"evidence\" and \"reference\") or unknown. Evidence of kind v1 is checked: every VOA of the relation has a recorded V_1, the V_1 of a stored holomorphic construction is the recorded one, and they are pairwise different. What the proven identities already show (data/voa/identities.json) is not repeated here. voa-admin rcft same-characters reads this file; scripts/update-rcft-db.py stores a new construction on an occupied vector only when this file records it as different from every VOA there. rcft schema 8 stores this in tables (vector_relation, voa_invariant, construction.how); this file is what a person writes before the database has it, and the source of the migration and of the tests. \"decided_by\" and \"decided_at\" (of the file, of a vector or of a relation) go into vector_relation.",
+ "decided_by": "data/voa/same-characters.json: taken from the reference given with each relation",
+ "decided_at": "2026-12-30",
+ "vectors": [
+  {
+   "c": "16",
+   "relations": [
+    {
+     "voas": [
+      "V16.2",
+      "V16.3"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): E8,1^2; D16,1"
+     },
+     "reference": "V_E8^2 and V_D16+ are the lattice VOAs of the two even unimodular lattices of rank 16, E8 + E8 and D16+; their Lie algebras V_1 are E8 + E8 and D16, which are not isomorphic."
+    }
+   ],
+   "vector": "1.1.a.16.1",
+   "vector_key": "3bfa48b862b554a37ccadcbd52e3fb4443c4ae0bc6db76285295085bad09c4ae",
+   "voas": [
+    {
+     "id": "V16.2",
+     "rows": [
+      {
+       "key": "b8921e2bad110b3ae0ce612d0e7b084b2ed93c970d9f94b64e8b7c3f7a84ca34",
+       "label": "V16.2",
+       "name": "V_E8^2"
+      }
+     ],
+     "v1": "E8,1^2"
+    },
+    {
+     "id": "V16.3",
+     "rows": [
+      {
+       "key": "3894bcd615a9591f5e3967efc0247ea36bb5f410fa7b2728de65a78017f95ec3",
+       "label": "V16.3",
+       "name": "V_D16+"
+      }
+     ],
+     "v1": "D16,1"
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.5",
+      "V24.6",
+      "V24.7"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): A1,4^12; D4,12 A2,6; C4,10"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.3",
+   "vector_key": "b5e1088ced596a5f4bd3968abb03a95ca8f2417e9a4266e0c5ee5337c1aadebb",
+   "voas": [
+    {
+     "id": "V24.5",
+     "rows": [
+      {
+       "key": "6a28eafead666ac1f637a611eb7db1a52bf29687f6fca9ef919e61b6f887d983",
+       "label": "V24.5",
+       "name": "V(A1,4^12)"
+      }
+     ],
+     "v1": "A1,4^12",
+     "note": "No. 2 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.6",
+     "rows": [
+      {
+       "key": "fbf6aee9b658a37b5baa97a2e83ecc27997011957404d942536d61d50ab6a83f",
+       "label": "V24.6",
+       "name": "V(D4,12 A2,6)"
+      }
+     ],
+     "v1": "D4,12 A2,6",
+     "note": "No. 3 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.7",
+     "rows": [
+      {
+       "key": "ae0588b1857babd84621ea57dd0f6e022a99d0502fbec8959a9930029673eada",
+       "label": "V24.7",
+       "name": "V(C4,10)"
+      }
+     ],
+     "v1": "C4,10",
+     "note": "No. 4 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.8",
+      "V24.9",
+      "V24.10",
+      "V24.11",
+      "V24.12",
+      "V24.13",
+      "V24.14"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): A1,2^16; A2,3^6; A3,4^3 A1,2; A5,6 C2,3 A1,2; A4,5^2; D5,8 A1,2; A6,7"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.4",
+   "vector_key": "91dfd59b3779fd88a3ae917b51fea6958903485a67d5277c428a4063fab73e49",
+   "voas": [
+    {
+     "id": "V24.8",
+     "rows": [
+      {
+       "key": "b29978eee94615fa2a628125201cee793ef2059b1908682017bca13ca3ff7b10",
+       "label": "V24.8",
+       "name": "V(A1,2^16)"
+      }
+     ],
+     "v1": "A1,2^16",
+     "note": "No. 5 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.9",
+     "rows": [
+      {
+       "key": "6344ae0b2c0eb2f9ba1fc1f23be1c1f0222c0b4daab76150ede517e9f80c9a90",
+       "label": "V24.9",
+       "name": "V(A2,3^6)"
+      }
+     ],
+     "v1": "A2,3^6",
+     "note": "No. 6 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.10",
+     "rows": [
+      {
+       "key": "009268731c2fc3938ecf8c9b4de8655554ac1b3ad0b34d8cd6132abeaadcc34b",
+       "label": "V24.10",
+       "name": "V(A3,4^3 A1,2)"
+      }
+     ],
+     "v1": "A3,4^3 A1,2",
+     "note": "No. 7 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.11",
+     "rows": [
+      {
+       "key": "189218cdd645d36bf95bbe08d8e51852b8215a825c23b77435417cddf59427f0",
+       "label": "V24.11",
+       "name": "V(A5,6 B2,3 A1,2)"
+      }
+     ],
+     "v1": "A5,6 C2,3 A1,2",
+     "note": "No. 8 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.12",
+     "rows": [
+      {
+       "key": "eeadd6e1d88d9727564c66bb31d16c04b57b1574fc049833bacec0bee32d36f5",
+       "label": "V24.12",
+       "name": "V(A4,5^2)"
+      }
+     ],
+     "v1": "A4,5^2",
+     "note": "No. 9 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.13",
+     "rows": [
+      {
+       "key": "151d86f571d44067fce4651d552287f1d11b6ba1693df64b5ceb31d181036c15",
+       "label": "V24.13",
+       "name": "V(D5,8 A1,2)"
+      }
+     ],
+     "v1": "D5,8 A1,2",
+     "note": "No. 10 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.14",
+     "rows": [
+      {
+       "key": "6de5fad63e1bc43a52fc0600716acfb51250fbf9bc8d687a62ad39dcee89dcb2",
+       "label": "V24.14",
+       "name": "V(A6,7)"
+      }
+     ],
+     "v1": "A6,7",
+     "note": "No. 11 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.15",
+      "V24.16",
+      "V24.17"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): C2,2^6; D4,4 A2,2^4; F4,6 A2,2"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.5",
+   "vector_key": "69adb4d310fc975d096a87e9a51bda64e5af8bb1cd5628bf9cc915cc66ed10ba",
+   "voas": [
+    {
+     "id": "V24.15",
+     "rows": [
+      {
+       "key": "f4d3f0239cab0ee98b4899e84289993db578053e35fb7b4423ce3e4ba146f95b",
+       "label": "V24.15",
+       "name": "V(B2,2^6)"
+      }
+     ],
+     "v1": "C2,2^6",
+     "note": "No. 12 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.16",
+     "rows": [
+      {
+       "key": "a75daee44f30ff3585d491ea979fd3eacecaa5b74dea787b400d458b8b385470",
+       "label": "V24.16",
+       "name": "V(D4,4 A2,2^4)"
+      }
+     ],
+     "v1": "D4,4 A2,2^4",
+     "note": "No. 13 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.17",
+     "rows": [
+      {
+       "key": "78d36e2acaf41c92a84b00356c90867acd48c725f3e38cc0b6fa612fc707cf2f",
+       "label": "V24.17",
+       "name": "V(F4,6 A2,2)"
+      }
+     ],
+     "v1": "F4,6 A2,2",
+     "note": "No. 14 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.18",
+      "V24.19",
+      "V24.20",
+      "V24.21",
+      "V24.22",
+      "V24.23",
+      "V24.24"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): A1,1^24; A3,2^4 A1,1^4; A5,3 D4,3 A1,1^3; A7,4 A1,1^3; D5,4 C3,2 A1,1^2; D6,5 A1,1^2; C5,3 G2,2 A1,1"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.6",
+   "vector_key": "7783a4fed70e205a8ba472a46a44c2940d3d511d753c25f830a613e01b35fcbc",
+   "voas": [
+    {
+     "id": "V24.18",
+     "rows": [
+      {
+       "key": "e7b67f6368a5449c4302444ae684e9bb55294c2d064a3557777d5cfffeac8614",
+       "label": "V24.18",
+       "name": "V(A1,1^24)"
+      }
+     ],
+     "v1": "A1,1^24",
+     "note": "No. 15 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.19",
+     "rows": [
+      {
+       "key": "497049a08302e0b432bb5fd194c35a1ded0f2ea11e559556e67f0b3f9356391d",
+       "label": "V24.19",
+       "name": "V(A3,2^4 A1,1^4)"
+      }
+     ],
+     "v1": "A3,2^4 A1,1^4",
+     "note": "No. 16 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.20",
+     "rows": [
+      {
+       "key": "0aee3120ca63aa1ada2ab25ef44adaa065eda4af15a48cbc030c7e9c15350d47",
+       "label": "V24.20",
+       "name": "V(A5,3 D4,3 A1,1^3)"
+      }
+     ],
+     "v1": "A5,3 D4,3 A1,1^3",
+     "note": "No. 17 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.21",
+     "rows": [
+      {
+       "key": "61ff059e2947f5f3a31577d4047133edc3e53e56976058f3629afe22b9899cd4",
+       "label": "V24.21",
+       "name": "V(A7,4 A1,1^3)"
+      }
+     ],
+     "v1": "A7,4 A1,1^3",
+     "note": "No. 18 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.22",
+     "rows": [
+      {
+       "key": "9b56995cddf6d25536ede970b1747dfe971fa74e759596fa1fed5d31f4dc08d9",
+       "label": "V24.22",
+       "name": "V(D5,4 C3,2 A1,1^2)"
+      }
+     ],
+     "v1": "D5,4 C3,2 A1,1^2",
+     "note": "No. 19 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.23",
+     "rows": [
+      {
+       "key": "0d92ce82dce83a00ab62f2f11a7ccf512f004a95390ecb36578e4dfe658a90f5",
+       "label": "V24.23",
+       "name": "V(D6,5 A1,1^2)"
+      }
+     ],
+     "v1": "D6,5 A1,1^2",
+     "note": "No. 20 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.24",
+     "rows": [
+      {
+       "key": "b9f106bd444ef962831b718c16384c72a69bcdb0b5cfd5b0c8eca3d848435d8f",
+       "label": "V24.24",
+       "name": "V(C5,3 G2,2 A1,1)"
+      }
+     ],
+     "v1": "C5,3 G2,2 A1,1",
+     "note": "No. 21 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.25",
+      "V24.26"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): C4,2 A4,2^2; B3,2^4"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.7",
+   "vector_key": "5aaf9a899976fc169746ebbe0693f4ceb2b631e127cc042bbb5f8ff5ae6168eb",
+   "voas": [
+    {
+     "id": "V24.25",
+     "rows": [
+      {
+       "key": "c784b3529bd69ec2434179757c6c2730f58fb389876281d381e7873089ce0715",
+       "label": "V24.25",
+       "name": "V(C4,2 A4,2^2)"
+      }
+     ],
+     "v1": "C4,2 A4,2^2",
+     "note": "No. 22 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.26",
+     "rows": [
+      {
+       "key": "c65d74f7b06e450109724f64a10949494dcd1a29be34361ea1b653b826359d8e",
+       "label": "V24.26",
+       "name": "V(B3,2^4)"
+      }
+     ],
+     "v1": "B3,2^4",
+     "note": "No. 23 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.27",
+      "V24.28",
+      "V24.29",
+      "V24.30",
+      "V24.31"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): A2,1^12; D4,2^2 C2,1^4; A5,2^2 C2,1 A2,1^2; A8,3 A2,1^2; E6,4 C2,1 A2,1"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.8",
+   "vector_key": "3ff7f44c5f2279255ed1fba1f08a492a0a95e7e4b8a7ea3eebb895d2a4072bdb",
+   "voas": [
+    {
+     "id": "V24.27",
+     "rows": [
+      {
+       "key": "7659144021ff17c9058aef85ad704b6ba3f9c2dfb89ca08290f32ff1e1f589a3",
+       "label": "V24.27",
+       "name": "V(A2,1^12)"
+      }
+     ],
+     "v1": "A2,1^12",
+     "note": "No. 24 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.28",
+     "rows": [
+      {
+       "key": "1be7ff95add6185aac18ec8cf4694d844dc923a42c23bfe94c3ee96b417c28ed",
+       "label": "V24.28",
+       "name": "V(D4,2^2 B2,1^4)"
+      }
+     ],
+     "v1": "D4,2^2 C2,1^4",
+     "note": "No. 25 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.29",
+     "rows": [
+      {
+       "key": "3d6693ccc40377db244a4d68fb6955958c515d23eb9c1db781eecd6427def727",
+       "label": "V24.29",
+       "name": "V(A5,2^2 B2,1 A2,1^2)"
+      }
+     ],
+     "v1": "A5,2^2 C2,1 A2,1^2",
+     "note": "No. 26 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.30",
+     "rows": [
+      {
+       "key": "33e454a5ddb230511f664cfb2dc6fe6cf129940844a9ca9aee62d5f0b9ab6542",
+       "label": "V24.30",
+       "name": "V(A8,3 A2,1^2)"
+      }
+     ],
+     "v1": "A8,3 A2,1^2",
+     "note": "No. 27 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.31",
+     "rows": [
+      {
+       "key": "00c38e472fd397303d8d3af45f35e616fdce0d798bf9ca2be0665926d44f59f6",
+       "label": "V24.31",
+       "name": "V(E6,4 B2,1 A2,1)"
+      }
+     ],
+     "v1": "E6,4 C2,1 A2,1",
+     "note": "No. 28 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.33",
+      "V24.34",
+      "V24.35",
+      "V24.36",
+      "V24.37",
+      "V24.38"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): A3,1^8; D5,2^2 A3,1^2; E6,3 G2,1^3; A7,2 C3,1^2 A3,1; D7,3 A3,1 G2,1; C7,2 A3,1"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.10",
+   "vector_key": "187a88a6b0990a1bd9e2b90547dedf7f30aef2126a004bdec28b666e517c727d",
+   "voas": [
+    {
+     "id": "V24.33",
+     "rows": [
+      {
+       "key": "168c4619243368b6c83ded0772aba25180c9a0fc80cb68d603c92b944a11397c",
+       "label": "V24.33",
+       "name": "V(A3,1^8)"
+      }
+     ],
+     "v1": "A3,1^8",
+     "note": "No. 30 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.34",
+     "rows": [
+      {
+       "key": "6e06625280caac623fc106863c0fbe27a372c739f50971b1057f522749f93643",
+       "label": "V24.34",
+       "name": "V(D5,2^2 A3,1^2)"
+      }
+     ],
+     "v1": "D5,2^2 A3,1^2",
+     "note": "No. 31 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.35",
+     "rows": [
+      {
+       "key": "546c3c077ef5b5d80607f6cd3f43c0aa41a94af67c0e7a6fa52941137b467059",
+       "label": "V24.35",
+       "name": "V(E6,3 G2,1^3)"
+      }
+     ],
+     "v1": "E6,3 G2,1^3",
+     "note": "No. 32 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.36",
+     "rows": [
+      {
+       "key": "be2adfaa93d08d7f412c9b4911ec0d6711688b8c1d948068192d0efe1c3f76d5",
+       "label": "V24.36",
+       "name": "V(A7,2 C3,1^2 A3,1)"
+      }
+     ],
+     "v1": "A7,2 C3,1^2 A3,1",
+     "note": "No. 33 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.37",
+     "rows": [
+      {
+       "key": "049a08e21c9273001af80bbeabfc84292a5845bc3fab276e7189ea28f523021b",
+       "label": "V24.37",
+       "name": "V(D7,3 A3,1 G2,1)"
+      }
+     ],
+     "v1": "D7,3 A3,1 G2,1",
+     "note": "No. 34 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.38",
+     "rows": [
+      {
+       "key": "1b75be1376104f174d0f766f11d8abd07bd6c16d98d7db5a8d796fd578cb8a1b",
+       "label": "V24.38",
+       "name": "V(C7,2 A3,1)"
+      }
+     ],
+     "v1": "C7,2 A3,1",
+     "note": "No. 35 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.40",
+      "V24.41",
+      "V24.42",
+      "V24.43"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): A4,1^6; C4,1^4; D6,2 C4,1 B3,1^2; A9,2 A4,1 B3,1"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.12",
+   "vector_key": "6f065b9ad91df7d23b7ce8b622e5ff93649b5f011df3ec1c4b802d19ffe36760",
+   "voas": [
+    {
+     "id": "V24.40",
+     "rows": [
+      {
+       "key": "3250d837c34d169a98b46aab845876924e62dac721e9194e33cebd23e108ce10",
+       "label": "V24.40",
+       "name": "V(A4,1^6)"
+      }
+     ],
+     "v1": "A4,1^6",
+     "note": "No. 37 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.41",
+     "rows": [
+      {
+       "key": "095f2163554afb59de1863033bcfc5e21aa9bd4662b8a77d56ce44c03f93d53c",
+       "label": "V24.41",
+       "name": "V(C4,1^4)"
+      }
+     ],
+     "v1": "C4,1^4",
+     "note": "No. 38 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.42",
+     "rows": [
+      {
+       "key": "b15943612a0116e64716f1836a271e75bc9cc5ae7c0357e3707d4d328ee21ec6",
+       "label": "V24.42",
+       "name": "V(D6,2 C4,1 B3,1^2)"
+      }
+     ],
+     "v1": "D6,2 C4,1 B3,1^2",
+     "note": "No. 39 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.43",
+     "rows": [
+      {
+       "key": "144f79fac03cb0a101c5aa558104ecec988421b785cb4618b946301f5705ce11",
+       "label": "V24.43",
+       "name": "V(A9,2 A4,1 B3,1)"
+      }
+     ],
+     "v1": "A9,2 A4,1 B3,1",
+     "note": "No. 40 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.45",
+      "V24.46",
+      "V24.47",
+      "V24.48"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): D4,1^6; A5,1^4 D4,1; E6,2 C5,1 A5,1; E7,3 A5,1"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.14",
+   "vector_key": "6f8180b4a7e29adbabaa03ee5f8064cbc69eb02a6eb259fbf65537b6fb8be29e",
+   "voas": [
+    {
+     "id": "V24.45",
+     "rows": [
+      {
+       "key": "edd8e06e32629625418712c665268c079e7e58a56ac61282029b343629d304cc",
+       "label": "V24.45",
+       "name": "V(D4,1^6)"
+      }
+     ],
+     "v1": "D4,1^6",
+     "note": "No. 42 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.46",
+     "rows": [
+      {
+       "key": "713a167d36d8a88b28b32430dab25dadc6ddd2f158f58f8bcf5ef4916c835913",
+       "label": "V24.46",
+       "name": "V(A5,1^4 D4,1)"
+      }
+     ],
+     "v1": "A5,1^4 D4,1",
+     "note": "No. 43 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.47",
+     "rows": [
+      {
+       "key": "f26541dc7300aade07a5d12523a2b4d563667dcbac4112c9ff3d64fc1a24a9f2",
+       "label": "V24.47",
+       "name": "V(E6,2 C5,1 A5,1)"
+      }
+     ],
+     "v1": "E6,2 C5,1 A5,1",
+     "note": "No. 44 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.48",
+     "rows": [
+      {
+       "key": "263c6ace49f3820cc19764905b70accc7934fc62e88e087b4aa03f22f32c6572",
+       "label": "V24.48",
+       "name": "V(E7,3 A5,1)"
+      }
+     ],
+     "v1": "E7,3 A5,1",
+     "note": "No. 45 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.49",
+      "V24.50",
+      "V24.51"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): A6,1^4; D8,2 B4,1^2; C6,1^2 B4,1"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.15",
+   "vector_key": "3efe5b70aa8a0d4fb11b817c9d95a65c4bbfb06eb7a62b4c4749fbddab871d1d",
+   "voas": [
+    {
+     "id": "V24.49",
+     "rows": [
+      {
+       "key": "70a173ae387bb1a3aadda5a3f0ec5bb04fd3347dc411b31f2d09e0d2506f7138",
+       "label": "V24.49",
+       "name": "V(A6,1^4)"
+      }
+     ],
+     "v1": "A6,1^4",
+     "note": "No. 46 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.50",
+     "rows": [
+      {
+       "key": "6e060648683a89b1cf4a03900ec72fe35ac509d9df72cd47df0a4e0b8dd12e32",
+       "label": "V24.50",
+       "name": "V(D8,2 B4,1^2)"
+      }
+     ],
+     "v1": "D8,2 B4,1^2",
+     "note": "No. 47 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.51",
+     "rows": [
+      {
+       "key": "35626fb2b924f1456af16f7599aebdd8357d9d09663d2f9b8b24e6d4013affcc",
+       "label": "V24.51",
+       "name": "V(C6,1^2 B4,1)"
+      }
+     ],
+     "v1": "C6,1^2 B4,1",
+     "note": "No. 48 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.52",
+      "V24.53"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): A7,1^2 D5,1^2; D9,2 A7,1"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.16",
+   "vector_key": "e0f0d7094806f09c26e21038c440389e28384afc2acba2c9822fdb29631e659b",
+   "voas": [
+    {
+     "id": "V24.52",
+     "rows": [
+      {
+       "key": "25c8eb23c77adb526e4a2802b65be80416bfd77c02315ac2b60cca029949707a",
+       "label": "V24.52",
+       "name": "V(A7,1^2 D5,1^2)"
+      }
+     ],
+     "v1": "A7,1^2 D5,1^2",
+     "note": "No. 49 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.53",
+     "rows": [
+      {
+       "key": "00f01ddede4ec69c815586bb952ef08d44d63b48da537f9db4e0731d3f2bc3d1",
+       "label": "V24.53",
+       "name": "V(D9,2 A7,1)"
+      }
+     ],
+     "v1": "D9,2 A7,1",
+     "note": "No. 50 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.54",
+      "V24.55",
+      "V24.56"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): A8,1^3; C8,1 F4,1^2; E7,2 B5,1 F4,1"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.17",
+   "vector_key": "a37f689cf13ce1d38b368a47c1d3ee04615f59e5dcd89a7bf32ca2101a8eb1b7",
+   "voas": [
+    {
+     "id": "V24.54",
+     "rows": [
+      {
+       "key": "90e25b9968855272d4eb36e3770c26c5b63a1b293aeb15c4954f5fd0a077ba4e",
+       "label": "V24.54",
+       "name": "V(A8,1^3)"
+      }
+     ],
+     "v1": "A8,1^3",
+     "note": "No. 51 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.55",
+     "rows": [
+      {
+       "key": "93bd41791c664b607c4b0bf942f07b53b03e7c079691ed4933a3afa9096b5dd0",
+       "label": "V24.55",
+       "name": "V(C8,1 F4,1^2)"
+      }
+     ],
+     "v1": "C8,1 F4,1^2",
+     "note": "No. 52 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.56",
+     "rows": [
+      {
+       "key": "d5b18a110eca9cbb9318a922120deb7874d1d0198072d08556e96ba33a41a829",
+       "label": "V24.56",
+       "name": "V(E7,2 B5,1 F4,1)"
+      }
+     ],
+     "v1": "E7,2 B5,1 F4,1",
+     "note": "No. 53 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.57",
+      "V24.58"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): D6,1^4; A9,1^2 D6,1"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.18",
+   "vector_key": "b4e04b8072ef43f7ee4a898d48d069b0f6e04b87485f2cd6e0e3992a8deb27ea",
+   "voas": [
+    {
+     "id": "V24.57",
+     "rows": [
+      {
+       "key": "b93b431c3adf6a28bebc99d1ec3e1d752447212c31f7575ac3d931a675de489f",
+       "label": "V24.57",
+       "name": "V(D6,1^4)"
+      }
+     ],
+     "v1": "D6,1^4",
+     "note": "No. 54 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.58",
+     "rows": [
+      {
+       "key": "4d42d0d07105925db7400c72388d0a5c4e80c815b98c61e284f2a59d0c24a8b5",
+       "label": "V24.58",
+       "name": "V(A9,1^2 D6,1)"
+      }
+     ],
+     "v1": "A9,1^2 D6,1",
+     "note": "No. 55 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.61",
+      "V24.62"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): E6,1^4; A11,1 D7,1 E6,1"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.21",
+   "vector_key": "9a10c33d314a283be28909a55b2f6a4651ba6f67ccf16e070cc806e1ce6645d7",
+   "voas": [
+    {
+     "id": "V24.61",
+     "rows": [
+      {
+       "key": "a625990a9829c0f4b991d46a796287bc4c3cda13be85671e05f5b33228c023f7",
+       "label": "V24.61",
+       "name": "V(E6,1^4)"
+      }
+     ],
+     "v1": "E6,1^4",
+     "note": "No. 58 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.62",
+     "rows": [
+      {
+       "key": "e8bd810fbe66656cf4715cbd61babd2fb35f1a93bfae0e680a2d0746e03784ac",
+       "label": "V24.62",
+       "name": "V(A11,1 D7,1 E6,1)"
+      }
+     ],
+     "v1": "A11,1 D7,1 E6,1",
+     "note": "No. 59 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.67",
+      "V24.68"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): D10,1 E7,1^2; A17,1 E7,1"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.26",
+   "vector_key": "61e921731d66ae99fa7ee7b152d94ffde819991525744a8a5b769a90f5ff0a79",
+   "voas": [
+    {
+     "id": "V24.67",
+     "rows": [
+      {
+       "key": "4c41a82d8d3ca3630656e92df62f8baa47e6fdb1b94ced4d72905868f0355bcc",
+       "label": "V24.67",
+       "name": "V(D10,1 E7,1^2)"
+      }
+     ],
+     "v1": "D10,1 E7,1^2",
+     "note": "No. 64 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.68",
+     "rows": [
+      {
+       "key": "5abd959ecde6d7d2e2705d6187ff1de8b5f59c1937756ed5f15162dcc2b34c2c",
+       "label": "V24.68",
+       "name": "V(A17,1 E7,1)"
+      }
+     ],
+     "v1": "A17,1 E7,1",
+     "note": "No. 65 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  },
+  {
+   "c": "24",
+   "relations": [
+    {
+     "voas": [
+      "V24.71",
+      "V24.72"
+     ],
+     "status": "different",
+     "evidence": {
+      "kind": "v1",
+      "text": "the Lie algebras V_1 are pairwise non-isomorphic (equal dimension, different type): E8,1^3; D16,1 E8,1"
+     },
+     "reference": "Schellekens' list (hep-th/9205072): the VOAs are different entries of the list, with non-isomorphic Lie algebras V_1 (the list is identified by V_1; van Ekeren-Moeller-Scheithauer, arXiv:1507.08142, Thm. 6.4)."
+    }
+   ],
+   "vector": "1.1.a.24.29",
+   "vector_key": "cb4b515bbd442ec2615f8ce4f894546570658cfa3d3231a4dc3b6292e8d634fb",
+   "voas": [
+    {
+     "id": "V24.71",
+     "rows": [
+      {
+       "key": "8b1d6fe74584332aa4e0144d605de7592aa4c077365605b8c10d0aa2b605225c",
+       "label": "V24.71",
+       "name": "V(E8,1^3)"
+      }
+     ],
+     "v1": "E8,1^3",
+     "note": "No. 68 of Schellekens' list (hep-th/9205072)."
+    },
+    {
+     "id": "V24.72",
+     "rows": [
+      {
+       "key": "041ed0eecfc78053f446d78bf98d1c9a683542d8ab740b5d15f143cd0d2fca8e",
+       "label": "V24.72",
+       "name": "V(D16,1 E8,1)"
+      }
+     ],
+     "v1": "D16,1 E8,1",
+     "note": "No. 69 of Schellekens' list (hep-th/9205072)."
+    }
+   ]
+  }
+ ]
+}

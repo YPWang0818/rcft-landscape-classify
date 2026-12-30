@@ -41,6 +41,23 @@ Series euler_phi(int n) {  // Π (1 - q^k), pentagonal
 }
 json tup(long a, long b) { return json::array({a, b}); }
 
+// prod_x 2 sin(2 pi x) / prod_y 2 sin(2 pi y) for equally many rationals, exact: 2i sin(2 pi x) = e(x) - e(-x) in the
+// cyclotomic field of the denominators (the quantum dimensions of Block::qdim)
+core::Cyclo sine_ratio(const std::vector<Fmpq>& xs, const std::vector<Fmpq>& ys) {
+    if (xs.size() != ys.size()) throw std::logic_error("charlib: a sine ratio with unequal numbers of factors");
+    ulong N = 1;
+    for (const auto* v : {&xs, &ys})
+        for (const auto& q : *v) N = std::lcm(N, fmpz_get_ui(fmpq_denref(q.get())));
+    const auto K = core::CycloField::get(N);
+    auto prod = [&](const std::vector<Fmpq>& v) {
+        core::Cyclo p(K, 1L);
+        for (const auto& q : v) p *= core::Cyclo::root_of_unity(K, q) - core::Cyclo::root_of_unity(K, Fmpq(0) - q);
+        return p;
+    };
+    return prod(xs) / prod(ys);
+}
+core::Cyclo cyclo_one() { return core::Cyclo(core::CycloField::get(1), 1L); }
+
 // ---------------------------------------------------------------- affine
 std::vector<std::vector<long>> ext_auts(const std::string& family, int r) {
     std::vector<long> ident(static_cast<size_t>(r + 1));
@@ -122,6 +139,21 @@ public:
             if (apply(s, vac) == J) return apply(s, lab);
         throw std::invalid_argument(key + ": " + J.dump() + " is not a simple current");
     }
+    // Kac-Peterson: S_{lam,0} / S_{0,0} = prod_{alpha > 0} sin(pi (lam + rho, alpha) / (k + h^v)) / sin(pi (rho, alpha) / (k + h^v))
+    std::optional<core::Cyclo> qdim(const json& lab) const override {
+        const auto lam = rd_.weight(lab.get<std::vector<long>>());
+        std::vector<Fmpq> lr(lam.size());
+        for (size_t i = 0; i < lam.size(); ++i) lr[i] = lam[i] + rd_.rho[i];
+        const Fmpq den(2 * (k_ + rd_.h_dual));
+        std::vector<Fmpq> xs, ys;
+        for (const auto& a : rd_.pos_roots) {
+            std::vector<Fmpq> av;
+            for (long x : a) av.emplace_back(x);
+            xs.push_back(rd_.inner(lr, av) / den);
+            ys.push_back(rd_.inner(rd_.rho, av) / den);
+        }
+        return sine_ratio(xs, ys);
+    }
     json conj(const json& lab) const override {
         auto l = lab.get<std::vector<long>>();
         if (series_name_ == "A") std::reverse(l.begin(), l.end());
@@ -177,6 +209,15 @@ public:
         const auto o = canon(pp_ - r, s);
         return tup(o.first, o.second);
     }
+    // the unitary models (p = p' + 1): S_{(r,s),(1,1)} / S_{(1,1),(1,1)} =
+    //   (-1)^{r+s} sin(pi p r / p') sin(pi p' s / p) / (sin(pi p / p') sin(pi p' / p)),   1 <= r < p', 1 <= s < p
+    std::optional<core::Cyclo> qdim(const json& lab) const override {
+        if (p_ - pp_ != 1) return std::nullopt;
+        const long r = L(lab[0]), s = L(lab[1]);
+        Fmpq x1(p_ * r, 2 * pp_);
+        if ((r + s) % 2) x1 = Fmpq(0) - x1;
+        return sine_ratio({x1, Fmpq(pp_ * s, 2 * p_)}, {Fmpq(p_, 2 * pp_), Fmpq(pp_, 2 * p_)});
+    }
 
 protected:
     Series series_impl(const json& lab, int n) const override {
@@ -222,6 +263,7 @@ public:
     }
     json act(const json& J, const json& lab) const override { return pmod(L(lab) + L(J), 2 * N_); }
     json conj(const json& lab) const override { return pmod(-L(lab), 2 * N_); }
+    std::optional<core::Cyclo> qdim(const json&) const override { return cyclo_one(); }  // a lattice VOA: every module is a simple current
 
 protected:
     Series series_impl(const json& lab, int n) const override {
@@ -349,6 +391,17 @@ public:
         const std::string s = lab.get<std::string>();
         if (nf_ % 4 == 2 && (s == "S" || s == "C")) return s == "S" ? "C" : "S";
         return lab;
+    }
+    // O, V and, for even n, S, C are simple currents (D_r,1 is a lattice VOA). For odd n the spinor is the module of the
+    // same name of B_r,1 (n = 2r + 1 >= 5), A1,2 (n = 3) or M(4,3) (n = 1), whose formula is used (lib/charlib/naming.cpp, block_atoms)
+    std::optional<core::Cyclo> qdim(const json& lab) const override {
+        const std::string s = lab.get<std::string>();
+        if (s == "O" || s == "V" || nf_ % 2 == 0) return cyclo_one();
+        if (nf_ == 1) return block("M(4,3)").qdim(tup(1, 2));
+        if (nf_ == 3) return block("A1,2").qdim(json::array({1}));
+        std::vector<long> w(static_cast<size_t>(nf_ / 2), 0);
+        w.back() = 1;
+        return block("B" + std::to_string(nf_ / 2) + ",1").qdim(json(w));
     }
 
 protected:
@@ -502,6 +555,11 @@ public:
         const auto o = canon(j2, -m);
         return tup(o.first, o.second);
     }
+    // the quantum dimension of the su(2)_k module of spin j2/2: sin(pi (j2 + 1) / (k + 2)) / sin(pi / (k + 2))
+    std::optional<core::Cyclo> qdim(const json& lab) const override {
+        const long j2 = canon(L(lab[0]), L(lab[1])).first;
+        return sine_ratio({Fmpq(j2 + 1, 2 * (k_ + 2))}, {Fmpq(1, 2 * (k_ + 2))});
+    }
 
 protected:
     Series series_impl(const json& lab, int n) const override {
@@ -547,6 +605,13 @@ public:
         return tup(L(lab[0]), pmod(L(lab[1]) + L(J[1]), 3));
     }
     json conj(const json& lab) const override { return tup(L(lab[0]), pmod(-L(lab[1]), 3)); }
+    // an orbit of the current of the minimal model has the dimension of its members; a fixed point splits in two halves
+    std::optional<core::Cyclo> qdim(const json& lab) const override {
+        const auto& [pair, fixed] = orbits_[static_cast<size_t>(L(lab[0]))];
+        if (L(lab[1]) == 0) return min_.qdim(pair[0]);
+        const auto d = min_.qdim(fixed);
+        return *d / core::Cyclo(d->field(), 2L);
+    }
 
 protected:
     Series series_impl(const json& lab, int n) const override {
@@ -594,6 +659,29 @@ std::unique_ptr<Block> make_block(const std::string& key) {
 // ---------------------------------------------------------------- Block
 json Block::act(const json& J, const json&) const {
     throw std::invalid_argument(key + ": no simple-current action (" + J.dump() + ")");
+}
+
+std::optional<core::Cyclo> Block::qdim(const json&) const { return std::nullopt; }
+
+int Block::invertible(const json& lab) const {
+    const auto d = qdim(lab);
+    return d ? (d->is_one() ? 1 : 0) : -1;
+}
+
+std::optional<core::Cyclo> global_dimension2(const Block& b) {
+    std::optional<core::Cyclo> sum;
+    for (const auto& lab : b.labels()) {
+        const auto d = b.qdim(lab);
+        if (!d) return std::nullopt;
+        const core::Cyclo d2 = *d * *d;
+        if (!sum) {
+            sum = d2;
+            continue;
+        }
+        const auto K = core::common_field(sum->field(), d2.field());
+        sum = sum->lift(K) + d2.lift(K);
+    }
+    return sum;
 }
 
 json Block::vacuum() const {

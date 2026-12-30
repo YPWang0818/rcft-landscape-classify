@@ -376,11 +376,19 @@ std::vector<Construction> candidates(engine::Db* cat, const core::ModularData& m
     // catalogue theories and products realising the datum, times holomorphic factors (c_h = 0, 8, 16)
     if (cat) {
         const core::ModularData conj = core::conjugate(md);
-        for (long ch : {0L, 8L, 16L}) {
+        // The holomorphic factors: none, V_E8, and at c = 16 every holomorphic VOA: V_E8^2 and V_D16+ have one
+        // character and are two VOAs, so each gives its own construction (X x V_D16+ is found as well as X x V_E8^2).
+        struct Holo {
+            long c;
+            const char* v1;
+        };
+        for (const Holo& hf : {Holo{0, ""}, Holo{8, "E8,1"}, Holo{16, "E8,1^2"}, Holo{16, "D16,1"}}) {
+            const long ch = hf.c;
             const Fmpq cr = c - Fmpq(ch);
             if (fmpq_sgn(cr.get()) <= 0) continue;
             catalogue::PartnerOptions po;
             po.totals = {100};  // realisations of conj(conj(md)) = md at 100 - (100 - c_r) = c_r
+            po.with_same_characters = true;  // a theory with the characters of an earlier one may be another VOA
             const auto ps = catalogue::find_partners(*cat, conj, Fmpq(100) - cr, po);
             const charlib::Series H = ch ? charlib::holomorphic_series(ch, 0, opt.depth + 10) : charlib::Series{};
             for (const auto& p : ps) {
@@ -395,10 +403,11 @@ std::vector<Construction> candidates(engine::Db* cat, const core::ModularData& m
                     if (!st.step()) throw std::runtime_error("catalogue: no theory " + std::to_string(id));
                     factors.push_back(json::parse(st.col_text(0)));
                 }
-                if (ch == 8) factors.push_back({{"kind", "holomorphic"}, {"c", 8}, {"V1", "E8,1"}});
-                if (ch == 16) factors.push_back({{"kind", "holomorphic"}, {"c", 16}, {"V1", "E8,1^2"}});
+                if (ch) factors.push_back({{"kind", "holomorphic"}, {"c", ch}, {"V1", hf.v1}});
                 k.spec = factors.size() == 1 ? factors[0] : charlib::canonical_spec({{"kind", "product"}, {"factors", factors}});
-                k.name = charlib::voa_name(k.spec).name;  // doc/voa-names.md: the name is a function of the spec
+                const auto nm = charlib::voa_name(k.spec);  // doc/voa-names.md: the name is a function of the spec
+                k.name = nm.name;
+                k.canonical = nm.canonical;
                 for (size_t m = 0; m < p.rows.size(); ++m) {
                     k.h.push_back(p.h[m]);
                     k.rows.push_back(ch ? charlib::series_mul(p.rows[m], H, static_cast<int>(std::min(p.rows[m].size(), H.size()))) : p.rows[m]);
@@ -424,7 +433,9 @@ std::vector<Construction> candidates(engine::Db* cat, const core::ModularData& m
         Construction k;
         k.kind = "sce";
         k.spec = charlib::canonical_spec({{"kind", "c8"}, {"recipe", {{"kind", "sce"}, {"blocks", hit.blocks}, {"generators", hit.generators}}}});
-        k.name = charlib::voa_name(k.spec).name;
+        const auto nm = charlib::voa_name(k.spec);
+        k.name = nm.name;
+        k.canonical = nm.canonical;
         for (const auto& m : mods) {
             k.h.push_back(m.h);
             k.rows.push_back(m.coeffs);
@@ -547,12 +558,15 @@ json identify(std::vector<Construction>& ks, const Target& t, const json& record
 
 namespace {
 // charlib::build(spec) must give exactly the characters of the vector (the infrastructure that recomputes every
-// identified VOA, e.g. as a gluing partner later).
-bool rebuilds(const Construction& k, const Target& t, const Fmpq& c, std::string& why) {
+// identified VOA, e.g. as a gluing partner later). Asked once per construction: every vector it matches has its
+// characters, so the answer is the same for all of them.
+bool rebuilds(Construction& k, const Target& t, const Fmpq& c) {
+    if (k.rebuilt) return k.rebuilt == 1;
+    k.rebuilt = 2;
     try {
         const charlib::CharTable tb = charlib::build(k.spec, 31);
         if (tb.c != c) {
-            why = "central charge " + tb.c.str();
+            k.rebuild_error = "central charge " + tb.c.str();
             return false;
         }
         Construction r;
@@ -561,55 +575,123 @@ bool rebuilds(const Construction& k, const Target& t, const Fmpq& c, std::string
             r.rows.push_back(mod.coeffs);
         }
         if (!matches(r, t)) {
-            why = "the rebuilt characters differ";
+            k.rebuild_error = "the rebuilt characters differ";
             return false;
         }
+        k.rebuilt = 1;
         return true;
     } catch (const std::exception& e) {
-        why = e.what();
+        k.rebuild_error = e.what();
         return false;
     }
 }
 
+const size_t kMembersTried = 5;  // members of one group tried as its representative (rank_matches)
+
+// does the construction have V_D16+ among its factors (the order of the proper-name table: V_E8, V_E8^2, V_D16+)
+bool has_d16(const json& spec) {
+    if (spec.value("kind", std::string()) == "holomorphic") return spec.value("V1", std::string()) == "D16,1";
+    if (spec.value("kind", std::string()) == "product")
+        for (const auto& f : spec.at("factors"))
+            if (has_d16(f)) return true;
+    return false;
+}
+
 json rank_matches(std::vector<Construction*> m, const Target& t, const json& record, const Fmpq& c, size_t keep, size_t md_checks) {
+    (void)md_checks;
     auto blocks_of = [](const Construction* k) {
-        return k->spec.contains("recipe") ? k->spec["recipe"]["blocks"].size() : 0;
+        return k->spec.contains("recipe") && k->spec["recipe"].contains("blocks") ? k->spec["recipe"]["blocks"].size() : 0;
     };
+    std::map<const Construction*, bool> d16;
+    for (const auto* k : m) d16[k] = has_d16(k->spec);
     std::stable_sort(m.begin(), m.end(), [&](const Construction* a, const Construction* b) {
         if ((a->kind == "catalogue") != (b->kind == "catalogue")) return a->kind == "catalogue";
         if (blocks_of(a) != blocks_of(b)) return blocks_of(a) < blocks_of(b);
+        if (d16[a] != d16[b]) return !d16[a];
         return a->name < b->name;
     });
-    size_t checked = 0, rebuild_tries = 0;
-    bool identified = false;
-    json construction;
-    json out = json::array();
-    for (auto* k : m) {
-        if (k->md_check == "pending" && checked < md_checks) {
-            check_md(*k, record, c);
-            ++checked;
+    // the groups: matches with one canonical form (one VOA by construction or by a proven identity). A described
+    // construction has no canonical form and is a group of its own.
+    std::vector<std::vector<Construction*>> groups;
+    std::map<const Construction*, size_t> group_of;
+    {
+        std::map<std::string, size_t> at;
+        for (auto* k : m) {
+            const std::string key = k->canonical.empty() ? "spec:" + charlib::spec_id(k->spec) : k->canonical;
+            const auto [it, fresh] = at.emplace(key, groups.size());
+            if (fresh) groups.emplace_back();
+            groups[it->second].push_back(k);
+            group_of[k] = it->second;
         }
-        const bool md_ok = k->md_check == "exact-key" || k->md_check == "numeric";
+    }
+    bool identified = false;
+    json construction, gl = json::array();
+    for (size_t g = 0; g < groups.size() && gl.size() < keep; ++g) {
+        // The representative of a group: its members are one VOA, so any member that verifies stands for it. They are
+        // tried in the stated order (at most kMembersTried of them; a build can be slow): the first whose modular data
+        // is confirmed AND whose spec rebuilds to the vector's characters is taken; if none does, the first whose
+        // modular data is confirmed; else the first. Which member was taken, and what was tried, is in the result.
+        const size_t n_try = std::min(groups[g].size(), kMembersTried);
+        size_t taken = 0;
+        bool have_md = false, have_rebuilt = false;
+        json tried = json::array();
+        for (size_t q = 0; q < n_try && !have_rebuilt; ++q) {
+            Construction* k = groups[g][q];
+            check_md(*k, record, c);  // "pending" becomes "numeric" or "none"; anything else stays
+            const bool ok = k->md_check == "exact-key" || k->md_check == "numeric";
+            json tj = {{"name", k->name}, {"md_check", k->md_check}};
+            if (ok) {
+                const bool rb = rebuilds(*k, t, c);
+                tj["rebuilt"] = rb;
+                if (!rb) tj["rebuild_error"] = k->rebuild_error;
+                if (rb || !have_md) taken = q;
+                have_rebuilt = rb;
+                have_md = true;
+            }
+            tried.push_back(tj);
+        }
+        Construction* rep = groups[g][taken];
+        const bool md_ok = have_md;
         identified = identified || md_ok;
-        json entry = {{"name", k->name}, {"kind", k->kind}, {"md_check", k->md_check}, {"spec", k->spec}};
-        // the stored construction: the first confirmed match whose spec charlib rebuilds to these characters
-        if (md_ok && construction.is_null() && rebuild_tries < 5) {
-            ++rebuild_tries;
-            std::string why;
-            if (rebuilds(*k, t, c, why)) {
-                construction = entry;
-                entry["rebuilt"] = true;
-            } else {
-                entry["rebuilt"] = false;
-                entry["rebuild_error"] = why;
+        json e = {{"name", rep->name}, {"kind", rep->kind}, {"md_check", rep->md_check}, {"spec", rep->spec}, {"canonical", rep->canonical},
+                  {"n_constructions", groups[g].size()}, {"member", taken}, {"members_tried", tried.size()},
+                  {"members_not_tried", groups[g].size() - tried.size()}};
+        if (tried.size() > 1 || taken != 0) e["tried"] = tried;
+        json names = json::array();
+        for (size_t q = 0; q < groups[g].size() && q < 5; ++q) names.push_back(groups[g][q]->name);
+        e["constructions"] = names;
+        if (md_ok) {
+            e["rebuilt"] = have_rebuilt;
+            if (!have_rebuilt) e["rebuild_error"] = rep->rebuild_error;
+            // the single construction of the older consumers: the first confirmed group that rebuilds
+            else if (construction.is_null()) {
+                construction = {{"name", rep->name}, {"kind", rep->kind}, {"md_check", rep->md_check}, {"spec", rep->spec}, {"rebuilt", true},
+                                {"group", g}, {"member", taken}};
+                e["chosen"] = true;
             }
         }
-        if (out.size() < keep) out.push_back(entry);
+        gl.push_back(e);
     }
-    json res = {{"identified", identified}, {"n_matches", m.size()}, {"matches", out}};
+    json out = json::array();
+    for (auto* k : m) {
+        if (out.size() >= keep) break;
+        json entry = {{"name", k->name}, {"kind", k->kind}, {"md_check", k->md_check}, {"spec", k->spec}, {"group", group_of[k]}};
+        if (k->rebuilt) {
+            entry["rebuilt"] = k->rebuilt == 1;
+            if (k->rebuilt == 2) entry["rebuild_error"] = k->rebuild_error;
+        }
+        out.push_back(entry);
+    }
+    json res = {{"identified", identified}, {"n_matches", m.size()}, {"matches", out}, {"n_groups", groups.size()}, {"groups", gl}};
+    res["listed"] = {{"matches", out.size()}, {"groups", gl.size()}};
+    res["truncated"] = out.size() < m.size() || gl.size() < groups.size();
+    res["grouping"] = "one group = the matches with one canonical form (one VOA by construction or by a proven identity); two groups "
+                      "are not known to be one VOA, and not known to be two";
+    res["order"] = "catalogue constructions first; fewer blocks; V_E8 factors before V_D16+; by name. An order, not a judgment";
     // identified but no rebuildable spec: the construction is not native yet (ported case by case)
     res["construction"] = construction;
     res["native"] = !construction.is_null();
+    res["other_groups"] = groups.size() - (construction.is_null() || groups.empty() ? 0 : 1);
     return res;
 }
 }  // namespace

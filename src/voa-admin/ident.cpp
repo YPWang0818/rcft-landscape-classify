@@ -1,6 +1,8 @@
 // voa-admin ident: simple-voa-identification from the command line (lib/ident).
 //   ident vectors --c C --points FILE [--catalogue DB] [--blocks K1;K2;...] [--max-blocks N] [--max-blocks-small N]
 //                 [--max-labels N] [--subgroup-cap N] [--max-constructions N]   (the search options of lib/ident)
+//                 [--keep N]   (the number of groups listed and verified, default 20; every group is counted, and
+//                              the result says when the list is cut: lib/ident/search.hpp)
 //         the constructions with the characters of each coordinate vector of FILE (states Xi P to depth 30)
 //   ident tables --c C --tables FILE [--catalogue DB]
 //         FILE: a JSON list of {id, rows: [{h, w, series}]} (true weight, number of primaries, characters)
@@ -38,6 +40,7 @@ int ident_command(int argc, char** argv) {
         const std::string sub = argv[0];
         std::string c, file, catalogue = voa::catalogue::default_catalogue_path();
         voa::ident::SearchOptions so;
+        size_t keep = 20;
         for (int i = 1; i + 1 < argc; i += 2) {
             const std::string a = argv[i];
             if (a == "--c") c = argv[i + 1];
@@ -57,6 +60,7 @@ int ident_command(int argc, char** argv) {
             else if (a == "--max-labels") so.max_labels = std::stol(argv[i + 1]);
             else if (a == "--subgroup-cap") so.subgroup_cap = std::stoul(argv[i + 1]);
             else if (a == "--max-constructions") so.max_constructions = std::stoul(argv[i + 1]);
+            else if (a == "--keep") keep = std::stoul(argv[i + 1]);
             else throw std::invalid_argument("unknown option " + a);
         }
         if (c.empty() || file.empty()) throw std::invalid_argument("--c and --points/--tables are required");
@@ -93,7 +97,7 @@ int ident_command(int argc, char** argv) {
                     for (size_t n = static_cast<size_t>(fmpz_get_si(s.get())); n < st[r].size(); ++n) row.emplace_back(fmpq_numref(st[r][n].get()));
                     t.rows.push_back(row);
                 }
-                out.push_back({{"a", p}, {"ident", voa::ident::identify(ix, t, in, Fmpq(c))}});
+                out.push_back({{"a", p}, {"ident", voa::ident::identify(ix, t, in, Fmpq(c), keep)}});
             }
         } else if (sub == "tables") {
             for (const auto& tb : items) {
@@ -105,7 +109,7 @@ int ident_command(int argc, char** argv) {
                     for (const auto& x : r.at("series")) s.push_back(jz(x));
                     t.rows.push_back(s);
                 }
-                out.push_back({{"id", tb.value("id", json())}, {"ident", voa::ident::identify(ix, t, in, Fmpq(c))}});
+                out.push_back({{"id", tb.value("id", json())}, {"ident", voa::ident::identify(ix, t, in, Fmpq(c), keep)}});
             }
         } else {
             throw std::invalid_argument("unknown subcommand " + sub);

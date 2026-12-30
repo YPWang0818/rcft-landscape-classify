@@ -157,9 +157,17 @@ struct DiagonalSource : Source {
     }
 };
 
-CharTable build_mirror(const json& spec, int n) {
-    const json& src = spec.at("source");
+// the source W > H (x) C and the verified rule E = sum H(eta) of a spec
+struct Setup {
     std::unique_ptr<Source> source;
+    std::unique_ptr<Rule> rule;
+    std::vector<std::string> parent;
+};
+
+Setup setup(const json& spec, int n) {
+    Setup out;
+    auto& source = out.source;
+    const json& src = spec.at("source");
     const std::string type = src.at("type").get<std::string>();
     if (type == "affine") source = std::make_unique<AffineSource>(src);
     else if (type == "su2_diagonal") source = std::make_unique<DiagonalSource>(src);
@@ -168,11 +176,13 @@ CharTable build_mirror(const json& spec, int n) {
     std::vector<std::pair<json, json>> currents;
     if (ext.contains("currents"))
         for (const auto& c : ext.at("currents")) currents.push_back({json::array({c.at(0)}), c.at(1)});
-    const auto parent = std::vector<std::string>{ext.at("parent").get<std::string>()};
+    out.parent = std::vector<std::string>{ext.at("parent").get<std::string>()};
+    const auto& parent = out.parent;
     const auto children = ext.at("children").get<std::vector<std::string>>();
     std::string name = parent[0] + ">";
     for (size_t t = 0; t < children.size(); ++t) name += (t ? "x" : "") + children[t];
-    auto rule = make_solved_rule(name, parent, children, currents);
+    out.rule = make_solved_rule(name, parent, children, currents);
+    auto& rule = out.rule;
     rule->verify(std::max(n, 12));
     // as modules() of the Python original
     std::vector<std::string> ck, sk;
@@ -184,6 +194,15 @@ CharTable build_mirror(const json& spec, int n) {
     const Block& E = block(parent[0]);
     if (cc != E.c) throw std::invalid_argument("mirror_extension: the extension is not conformal");
     source->check_rule(*rule);
+    return out;
+}
+
+CharTable build_mirror(const json& spec, int n) {
+    const Setup st = setup(spec, n);
+    const auto& source = st.source;
+    const auto& rule = st.rule;
+    const auto& parent = st.parent;
+    const Block& E = block(parent[0]);
     auto hH = [&](const json& eta) {
         Fmpq h;
         for (size_t t = 0; t < rule->children.size(); ++t) h = h + block(rule->children[t]).h(eta[t]);
@@ -266,5 +285,47 @@ CharTable build_mirror(const json& spec, int n) {
 }  // namespace
 
 void register_mirror_kind() { register_kind("mirror_extension", build_mirror); }
+
+json mirror_vacuum_terms(const json& spec, long depth) {
+    const Setup st = setup(spec, 12);
+    json vac;
+    for (const auto& w : st.source->labels())
+        if (st.source->weight(w).is_zero()) {
+            if (!vac.is_null()) throw std::logic_error("mirror_extension: two modules of W of weight 0");
+            vac = w;
+        }
+    if (vac.is_null()) throw std::logic_error("mirror_extension: no module of W of weight 0");
+    const auto b = st.source->branching(vac, depth);
+    json terms = json::array();
+    for (const auto& [f, row] : st.rule->table)
+        for (const auto& [eta, m] : row) {
+            const auto it = b.find(eta.dump());
+            bool nonzero = false;
+            if (it != b.end())
+                for (const auto& [X, mult] : it->second.second) nonzero = nonzero || !fmpz_is_zero(mult.get());
+            if (!nonzero) continue;
+            terms.push_back({{"f", f[0]}, {"eta", eta}, {"mult", m.str()}});
+        }
+    // W itself and the modules of H in its vacuum module: with them D^2(Com(H, W)) = D^2(W) (sum_eta d_eta^2)^2 / D^2(H)
+    json in_w = json::array();
+    for (const auto& [k, e] : b) {
+        bool nonzero = false;
+        for (const auto& [X, mult] : e.second) nonzero = nonzero || !fmpz_is_zero(mult.get());
+        if (nonzero) in_w.push_back(e.first);
+    }
+    const json& src = spec.at("source");
+    json wb = json::array();
+    long order = 1;
+    if (src.at("type") == "affine") {
+        wb.push_back(src.at("big"));
+    } else {
+        wb = src.at("blocks");
+        std::vector<json> gens;
+        if (src.contains("generators"))
+            for (const auto& g : src.at("generators")) gens.push_back(g);
+        order = static_cast<long>(current_group(wb.get<std::vector<std::string>>(), gens).size());
+    }
+    return {{"parent", st.parent[0]}, {"children", st.rule->children}, {"terms", terms}, {"source_blocks", wb}, {"source_order", order}, {"source_vacuum", in_w}};
+}
 
 }  // namespace voa::charlib

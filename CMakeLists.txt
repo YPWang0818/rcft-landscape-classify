@@ -4,7 +4,7 @@
 # built once by the superbuild in deps/ (`cmake --preset deps`, or -DRLC_DEPS_ONLY=ON); the project
 # finds them through CMAKE_PREFIX_PATH. See CMakePresets.json for the standard configurations.
 cmake_minimum_required(VERSION 3.21)
-project(rcft-landscape-classify VERSION 1.0.0 LANGUAGES C CXX)
+project(rcft-landscape-classify VERSION 1.1.0 LANGUAGES C CXX)
 
 option(RLC_DEPS_ONLY "Configure the dependency superbuild of deps/ instead of the project" OFF)
 if(RLC_DEPS_ONLY)
@@ -102,6 +102,11 @@ function(rlc_embed out script glob)
 endfunction()
 rlc_embed(schema_sql.hpp embed-sql.py "schema/*.sql")
 rlc_embed(charlib_data.hpp embed-data.py "data/charlib/*.json")
+# data/voa/*.json likewise: what is known about VOAs beyond their constructions (identities between constructions,
+# decisions on character vectors with several VOAs). Read by lib/charlib/naming.cpp and by voa-admin; not part of the
+# charlib hash (cmake/BuildStamps.cmake): recording an identity or a decision changes no character.
+rlc_embed(voa_data.hpp embed-data.py "data/voa/*.json")
+add_custom_target(rlc_voa_data DEPENDS "${RLC_GEN_DIR}/voa_data.hpp")
 
 # Version string and charlib cache key, refreshed at every build (cmake/BuildStamps.cmake).
 add_custom_target(rlc_stamps
@@ -138,7 +143,7 @@ rlc_library(exclude   DEPS rlc_catalogue rlc_charlib rlc_core rlc_engine rlc_lp 
 rlc_library(ident     DEPS rlc_catalogue rlc_charlib rlc_core rlc_engine)
 
 add_dependencies(rlc_core rlc_stamps)
-add_dependencies(rlc_charlib rlc_stamps)
+add_dependencies(rlc_charlib rlc_stamps rlc_voa_data)
 set_source_files_properties(lib/core/version.cpp PROPERTIES
   COMPILE_OPTIONS "-include;${RLC_GEN_DIR}/voa_version.h"
   OBJECT_DEPENDS "${RLC_GEN_DIR}/voa_version.h")
@@ -174,6 +179,7 @@ rlc_program(simple-voa-identification rlc_core rlc_engine rlc_ident)
 rlc_program(voa-sleep                 rlc_engine)
 rlc_program(voa-admin                 rlc_blocks rlc_catalogue rlc_charlib rlc_core rlc_engine rlc_exclude
                                       rlc_ident rlc_mlde rlc_polar rlc_rh rlc_vvmf)
+add_dependencies(voa-admin rlc_voa_data)  # src/voa-admin/{same_characters,voas}.cpp include voa_data.hpp
 
 # voa-sdpb: the SDPB child process (C++17, compiled against SDPB's headers; MPI singleton).
 if(RLC_BUILD_VOA_SDPB)

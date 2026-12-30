@@ -20,6 +20,10 @@ with `pyyaml` (`requirements.txt`; the examples use `.venv/bin/python`, written 
 - The exclusion tests then either **exclude** a listed vector, with an exact certificate, or leave it
   **consistent**. The consistent vectors are the space's **candidates**. A candidate may be **identified**: its
   characters are those of a known VOA, built exactly by the character library.
+- A character vector does not determine a VOA. An identified vector carries one or more **VOAs**, and a VOA has one
+  or more **constructions** (character-library specs). Whether two constructions with the same characters are one VOA
+  is known only by construction, by a proven identity, or by a recorded decision, never from the characters
+  ([schema8.md](schema8.md)).
 
 ## The pipeline
 
@@ -69,7 +73,12 @@ python scripts/run-pipeline.py --work DIR [--targets A@C,...|@FILE] [--rank-max 
 | `--bin` | where the programs are (for example an installed `PREFIX/bin`) |
 
 The command runs each step with `DIR` as the working directory, prints a JSON summary at the end, and writes the
-logs of every step to `DIR/logs/`. It runs on one machine.
+logs of every step to `DIR/logs/`. It runs on one machine. The summary of the merge step includes
+`merge.pending_constructions` (constructions left pending, see step 8), `merge.same_characters_ok` (the check of the
+VOA tables) and `counts`: vectors with a VOA, VOAs and constructions, three different numbers.
+
+A work directory of version 1.0 holds `rcft.db` at schema 7, which version 1.1 does not merge into: migrate it once
+first ("Migrating a database of version 1.0", below).
 
 ## The steps one by one
 
@@ -216,30 +225,68 @@ exactly that Ξ P(a) equals its characters to depth 30. It also adds the classif
 at c = 8, 16, 24). Seeded spaces that are not classifications are `partial`. A later bootstrap of the same space
 must keep every seeded vector, and turns the space into `bootstrap`.
 
+Theories with equal characters are one vector, and the plan passes all of them on; the merge places each as in step 8
+(the same VOA by construction or by a proven identity, VOAs that the record of decisions calls different, or a
+pending construction). The summary counts `constructions`, not VOAs. A classification space whose datum and c carry an
+entry of `data/charlib/exotic.json` is blocked unless the catalogue holds that entry; the one such entry today,
+`a1a4`, is on a datum of rank 21, outside the shipped Atlas data.
+
 ### 8. Merge
 
 ```bash
 python $REPO/scripts/update-rcft-db.py --snapshot db/snapshots/run1.db \
     [--rcft db/rcft.db] [--archive db/archive.db] [--candidates db/candidates.db] \
-    [--catalogue db/catalogue/current.db] [--mtc db/mtc.json] [--host NAME] [--dry-run] [--no-backup]
+    [--catalogue db/catalogue/current.db] [--mtc db/mtc.json] [--host NAME] [--dry-run] [--no-backup] \
+    [--decisions FILE] [--accept-on-occupied --reason TEXT]
 ```
 
 The merge first creates the databases if they are missing and imports every datum of `db/mtc.json`. Then
 `voa-admin rcft check` turns the snapshot into a **merge plan**. For the plan it verifies every result exactly
 again: Ξ P(a) for every vector, the Ξ certificate, each identification rebuilt with its row map, and each exclusion
 certificate. A space is merged only when its result is complete and every vector has passed all three scan stages.
-The plan is then written, each database in one transaction:
+The plan is then written:
 
-- the space, the identified vectors and the VOAs go to `rcft.db`;
+- the space, the identified vectors, the VOAs, their constructions and realizations go to `rcft.db`;
 - the candidate set goes to `candidates.db`;
 - the excluded vectors with their certificates, the Ξ certificate and the origin of each object (table `provenance`) go
   to `archive.db`.
 
+The writes go in this order: `rcft.db` in one transaction that stays open, then `archive.db`, then `candidates.db`,
+then the commit of `rcft.db`, then the provenance and the merge log in `archive.db`. Whatever a rule of `rcft.db`
+refuses is refused before the other two files are written, so a refused merge leaves all three as they were.
+
+**Where a construction goes.** A character vector can carry several VOAs, and a VOA several constructions. The merge
+places every construction of the plan by one rule, and decides nothing from the characters:
+
+- the construction is stored already and realizes the vector: nothing changes;
+- it is stored, but its VOA has another vector: the result is blocked (a VOA has exactly one character vector);
+- the vector carries no VOA: a new VOA, labelled `V<c>.<n>`, with this construction;
+- the vector carries VOAs, and the construction is one of them by construction (one construction form), by a proven
+  identity (`data/voa/identities.json`), or by a recorded theorem or decision: a further construction of that VOA,
+  with how it is known (`further_constructions` in the report);
+- the record of decisions (`data/voa/same-characters.json`, or `--decisions FILE`) calls it different from every VOA
+  of the vector: a new VOA, with the relation and the invariants that tell them apart;
+- anything else: a **pending construction**, a row of `pending_construction` and an entry of `occupied_vectors.pending`
+  in the report, with what a person needs to decide (the stored constructions, the new one, V_1 of each). It is not a
+  VOA, not dropped, and not called the same VOA. A warning goes to stderr; the exit code stays 0.
+
+`--accept-on-occupied --reason TEXT` stores the pending constructions of this merge as new VOAs on a person's word,
+without a relation; `voa-admin rcft same-characters` then fails on those vectors until a relation is recorded.
+The identification can match a vector with several groups of constructions; the merge stores the first and reports
+the others under `other_groups` (all of them in `db/merge-reports/<ts>-other-groups.json`), neither stored nor
+pending. Results of one space from several snapshots are merged as one, with every construction any of them gives
+(`several_results`).
+
 Merging is idempotent: the same snapshot merged again changes nothing (`rcft.db` stays byte-identical). Before
 writing, the merge copies `rcft.db` and `archive.db` to `db/backups/` (the newest five are kept), unless
-`--no-backup` is given. The report is printed and saved in `db/merge-reports/`. `--dry-run` shows what would happen
-without writing. After every merge, the names of all VOAs are computed again from their constructions
-([voa-names.md](voa-names.md)).
+`--no-backup` is given. The report is printed and saved in `db/merge-reports/<ts>.json`; it carries the check of the
+VOA tables (`same_characters`) and the three counts (`counts`), and lists in full every row the merge removed from
+`rcft.db` or replaced (such as `pending_placed`, `relations_replaced`, `deleted.rows_of_deleted_vectors`; also in
+`archive.db`, `merge_log.deleted`). A vector deleted with `--allow-delete` leaves its VOAs without a vector: they are
+not deleted, the report names them (`deleted.voas_left_without_vector`), and the check fails on them until a person
+decides. `--dry-run` shows what would happen without
+writing. After every merge, the names, families and current groups of all constructions are computed again from
+their specs ([voa-names.md](voa-names.md)).
 
 ### 9. Admissible counts (optional)
 
@@ -334,8 +381,122 @@ different working databases, which can coincide. If two runs computed the same s
 merged. A vector that is in `rcft.db` but missing from a newer result counts as a deletion, and deletions are
 refused unless `--allow-delete` is given.
 
-Everything is keyed by content (sha256 of the canonical data), so the same space, vector or VOA computed anywhere
-gets the same key. Labels (`3.16.f.33o2`, `V33o2.1`) are given out at the merge and never reused.
+Everything is keyed by content (sha256 of the canonical data), so the same space, vector or construction computed
+anywhere gets the same key. Labels (`3.16.f.33o2`, `V33o2.1`) are given out at the merge and never reused.
+
+If two runs identify one vector with different constructions, the merge places the second as in step 8: a further
+construction of the stored VOA when it is one by construction or by a proven identity, otherwise a pending
+construction (or a new VOA, if the record of decisions calls it different).
+
+## Several VOAs on one vector: deciding, merging, choosing
+
+Pending constructions and undecided vectors wait for a person. The tools for them, all run from the work directory
+(defaults `db/rcft.db`, `db/archive.db`); each write keeps a copy in `db/backups/` first (unless `--no-backup`) and
+accepts `--dry-run`:
+
+```bash
+voa-admin rcft same-characters --rcft db/rcft.db [--template 1]   # the check; --template: an entry per undecided vector
+voa-admin rcft counts --rcft db/rcft.db                            # vectors with a VOA, VOAs, constructions
+voa-admin rcft twice --rcft db/rcft.db                             # VOAs of one vector that are one VOA: must be none
+voa-admin rcft decide --record --rcft db/rcft.db                   # what the record would add to the tables
+python $REPO/scripts/update-rcft-db.py --record-decisions [--decisions FILE] [--dry-run]
+python $REPO/scripts/update-rcft-db.py --merge-stored-twice [--also KEEP=MERGE ... --reason TEXT] [--dry-run]
+python $REPO/scripts/update-rcft-db.py --primary VOA=KEY ... [--dry-run]
+python $REPO/scripts/update-rcft-db.py --rename-voas [--dry-run]
+```
+
+- **Recording a decision.** Write the entry for the vector (start from the `--template 1` output of the check: as
+  printed it decides nothing and is refused) into a copy of `data/voa/same-characters.json`: the VOAs of the vector,
+  each a group of constructions by content key, and the relation between them (`different`, with evidence and a
+  reference, or `unknown`). A group of several constructions says how they are one VOA (`"same": {"how": "theorem"
+  or "decision", "reference": ...}`). Then `update-rcft-db.py --record-decisions --decisions FILE` (`--dry-run`
+  first). It looks at every vector with several VOAs: it writes the relations and invariants the tables lack, merges
+  VOAs that the record, a construction form or an identity calls one VOA, places the pending constructions it now
+  decides (`pending_placed`), and restates what every construction says (`restated`). An invariant that the tables
+  hold with another value is a conflict: nothing of that vector is written, and the exit code is 1. The report goes
+  to `db/merge-reports/<ts>-record-decisions.json`.
+- **Recording an identity.** Add it to `data/voa/identities.json` with its reference, rebuild (the file is compiled
+  in: `cmake --build --preset release`), then `voa-admin rcft identities --rcft db/rcft.db --record` and
+  `--record-decisions` as above.
+- **VOAs that are one.** `--merge-stored-twice` merges the VOAs of one vector that are one VOA by construction or by
+  a proven identity (`voa-admin rcft twice` shows the proof of each set). `--also KEEP=MERGE --reason TEXT` merges two
+  VOAs (by label) that a person calls one; the reason is stored with that pair only. The VOA with the smaller id keeps
+  its label, the other's constructions become its constructions and its label is retired with `replaced_by`. The
+  report goes to `db/merge-reports/<ts>-stored-twice.json`.
+- **The construction a VOA is shown by.** `--primary VOA=KEY` makes the construction with content key KEY (or its
+  first hex digits) the primary construction of the VOA labelled VOA. Nothing else changes.
+- **Names.** `--rename-voas` computes the name, TeX form, family and whole current group of every construction again
+  from its spec (after a change to the naming code).
+
+## Migrating a database of version 1.0
+
+Version 1.0 wrote `rcft.db` at schema 7, where a row of `voa` was one construction. Version 1.1 reads schema 8 only
+([schema8.md](schema8.md)): `scripts/update-rcft-db.py` refuses a schema-7 `rcft.db` and names the migration, and so
+do `voa-admin rcft names`, `groups`, `counts`, `identities` and `decide --record`. `candidates.db` and `archive.db`
+keep their schemas (the migration only reads `archive.db`). Migrate once, from the work directory, with nothing else
+writing to the databases:
+
+```bash
+cd ~/rlc-run                                   # the work directory; the defaults are db/rcft.db and db/archive.db
+unset VOA_IDENTITIES                           # 1. the migration writes only the identity table built into voa-admin
+python $REPO/scripts/migrate-schema8.py        # 2. the checks before; nothing is written
+python $REPO/scripts/migrate-schema8.py --rehearse db/schema8-rehearsal    # 3. everything on copies
+python $REPO/scripts/migrate-schema8.py --apply                            # 4. the migration of db/rcft.db
+python $REPO/scripts/update-rcft-db.py --rename-voas --dry-run             # 5. optional: nothing to rename
+```
+
+1. **`VOA_IDENTITIES` must not be set.** The migration writes the proven identities into the database, and takes only
+   the table built into `voa-admin`; the script and `voa-admin rcft migrate-voas` both refuse to run with it.
+2. **The checks before** must exit 0. They run `voa-admin rcft same-characters` on the schema-7 file: every vector
+   with several rows must be decided, the rows grouped into VOAs by construction, by a proven identity or by the record
+   of decisions, and the VOAs of a vector told apart by the record. If a vector is undecided, the report names it:
+   `voa-admin rcft same-characters --rcft db/rcft.db --template 1` prints an entry for it, to be completed by a person
+   and added to a copy of `data/voa/same-characters.json`; then pass that file with `--decisions FILE` to every step
+   below. A row realizing no vector or several vectors is refused as well.
+3. **The rehearsal** copies `rcft.db` and `archive.db` into the directory (the originals are only read; the directory
+   must not hold earlier copies), migrates the copy, runs every check below on it, and migrates the schema-7 copy a
+   second time, which must give the same content. Read `DIR/schema8-report.json`: `"ok": true` is wanted, and its
+   steps show the numbers (VOAs, constructions, labels retired, pending constructions).
+4. **The migration** first copies `rcft.db` to `db/backups/rcft-pre-schema8-<ts>.db` (with `--no-backup` the copy is a
+   temporary file next to `rcft.db`, removed when every step passed and kept, and named in the report, when one
+   failed). Then `voa-admin rcft migrate-voas`, one transaction; then the checks on the file itself:
+   `PRAGMA quick_check` and `foreign_key_check`, `voa-admin rcft same-characters`, `names` (no name of a schema-7 row
+   changes), `groups`, `twice` (nothing to merge), `counts`, `scripts/set-space-counts.py --check`, and
+   `scripts/compare-schema7-8.py` against the copy ("nothing lost"); and the migration once more, which must write
+   nothing. Reports: `db/merge-reports/<ts>-schema8.json` (the steps) and `<ts>-schema8-migrate.json` (the
+   migration's own report). Exit 0 only when every step passed. A failure inside the migration leaves the file at
+   schema 7, unchanged. A check that fails after it is not undone by the script: the report names the schema-7 copy;
+   copy it back over `db/rcft.db` after removing `db/rcft.db-wal` and `db/rcft.db-shm`. A file already at schema 8
+   gets the checks only.
+5. **Optional:** `update-rcft-db.py --rename-voas --dry-run` should rename nothing. To place the constructions the
+   migration left pending, run `update-rcft-db.py --record-decisions --dry-run`, then without `--dry-run` ("Several
+   VOAs on one vector", above).
+
+What the migration does: every row of the old `voa` becomes a construction with the same id, and `voa_realization`
+becomes `realization`. The rows of a vector that are one VOA become one VOA: it keeps the id, label and reference of
+its first row (the smallest id), which is its defining and primary construction, and the labels of the other rows are
+retired with `replaced_by`, so they redirect. Constructions that version 1.0 kept only in `archive.db` (the seed's
+"alternatives", which version 1.0 recorded as the same VOA without a reason, and rows retired as one VOA stored twice,
+if any) come back as constructions of their VOA when a construction form, an identity or a recorded decision links
+them to it, and as pending constructions otherwise. The identities and the relations of the record are written into
+their tables. No other table changes.
+
+`scripts/compare-schema7-8.py` also runs on its own:
+
+```bash
+python $REPO/scripts/compare-schema7-8.py --schema7 db/backups/rcft-pre-schema8-<ts>.db --schema8 db/rcft.db \
+    --archive db/archive.db --out logs/compare-schema7-8.json
+```
+
+It rebuilds the schema-7 tables from the schema-8 file and compares them row by row with the schema-7 file; every
+difference must be of a kind it explains (the schema version and time stamp; a `replaced_by` re-pointed to the VOA
+that a row now belongs to, or taken away from a label whose construction is pending; a remark removed because a
+construction now says the same). What schema 8 holds beyond schema 7 (the constructions back from `archive.db`, the
+pending constructions, the labels the migration retired, relations, invariants, identities) is listed too. Exit 0
+when nothing is unexplained.
+
+A reader of `rcft.db` written for schema 7 needs two table names changed ([schema8.md](schema8.md), "Reading schema 7
+and schema 8").
 
 ## Cost and time
 
@@ -370,9 +531,14 @@ build (2.2 hours) is paid once and can be shared between work directories (`--ca
   admissible characters in the certified box, as vectors, before gluing; from step 9).
 - **`character_vector`**: the identified (`identified`) and classified (`classified`) vectors, with their coordinate
   vector a and the size of their Aut orbit. Open candidates are not rows. They are in `candidates.db`.
-- **`voa`** and **`voa_realization`**: the VOAs and the vectors they realise. A VOA has a name computed from its
-  construction ([voa-names.md](voa-names.md)), a family, and the construction itself as an exact character-library
-  spec (`voa.construction`, [charlib.md](charlib.md)), from which its characters can be rebuilt.
+- **`voa`**, **`construction`** and **`realization`** ([schema8.md](schema8.md)): a row of `voa` is one VOA, with its
+  label. Its constructions are rows of `construction`, each an exact character-library spec (`spec`,
+  [charlib.md](charlib.md)) from which its characters can be rebuilt, with a name computed from it
+  ([voa-names.md](voa-names.md)), a family, its whole current group, and how it is known to be that VOA (`how`). A
+  VOA has exactly one character vector (`realization`, per construction with its row map), and a vector any number of
+  VOAs. The view `voa_shown` shows each VOA with the name of its primary construction.
+- **`vector_relation`**, **`voa_invariant`**, **`pending_construction`**: what is recorded about several VOAs of one
+  vector, and the constructions that wait for a decision.
 - **`db/candidates.db`**: the candidate set of every space (and its `viable` population), in compressed blocks
   ([candidate-blocks.md](candidate-blocks.md)).
 - **`db/archive.db`**: the excluded vectors by test, each with its certificate, the Ξ certificates, the certified
@@ -390,26 +556,44 @@ SELECT r.ref AS atlas_id, s.c, s.label, s.completeness, s.candidate_count, s.adm
 FROM character_space s JOIN modular_data_ref r ON r.md_id = s.md_id
 ORDER BY s.md_id, s.c;
 
--- the identified vectors of one space and their VOAs
+-- the identified vectors of one space and their VOAs (a vector can have several)
 SELECT cv.label AS vector, cv.a, v.label AS voa, v.name, v.family
-FROM voa_realization vr
-JOIN voa v ON v.id = vr.voa_id
-JOIN character_vector cv ON cv.id = vr.vector_id
+FROM voa_vector x
+JOIN voa_shown v ON v.id = x.voa_id
+JOIN character_vector cv ON cv.id = x.vector_id
 JOIN character_space s ON s.id = cv.space_id
 WHERE s.label = '3.16.f.33o2'
-ORDER BY cv.id;
+ORDER BY cv.id, v.id;
 
 -- one datum by its Atlas id
 SELECT m.label, m.rank, m.conductor, m.c_mod8, m.h
 FROM modular_data m JOIN modular_data_ref r ON r.md_id = m.id
 WHERE r.ref = 'B03-00019';
 
--- VOAs by family
-SELECT family, COUNT(*) FROM voa GROUP BY family ORDER BY 2 DESC;
+-- VOAs by the family of their primary construction
+SELECT family, COUNT(*) FROM voa_shown GROUP BY family ORDER BY 2 DESC;
+
+-- the constructions of one VOA, each with how it is known to be that VOA
+SELECT c.name, c.family, c.current_group, c.how, p.name AS same_as, c.reason
+FROM construction c JOIN voa v ON v.id = c.voa_id LEFT JOIN construction p ON p.id = c.same_as
+WHERE v.label = 'V33o2.1' ORDER BY (c.id != v.primary_construction), c.id;
+
+-- vectors with several VOAs, VOAs with several constructions, pending constructions
+SELECT cv.label, COUNT(*) FROM voa_vector x JOIN character_vector cv ON cv.id = x.vector_id
+GROUP BY x.vector_id HAVING COUNT(*) > 1;
+SELECT label, name, n_constructions FROM voa_shown WHERE n_constructions > 1;
+SELECT cv.label, p.name FROM pending_construction p JOIN character_vector cv ON cv.id = p.vector_id;
+
+-- the three counts
+SELECT (SELECT COUNT(*) FROM character_vector WHERE status IN ('identified', 'classified')) AS vectors_with_a_voa,
+       (SELECT COUNT(*) FROM voa) AS voas, (SELECT COUNT(*) FROM construction) AS constructions;
 ```
 
 On the smoke test's databases, the second query lists seven VOAs for c = 33/2 on the Ising datum. Among them are
-`B16,1`, `B8,1 x V_E8`, `M(4,3) x V_E8^2` and `Ex(A1,2 x A15,1; Z4)`.
+`B16,1`, `B8,1 x V_E8`, `M(4,3) x V_E8^2` and `Ex(A1,2 x A15,1; Z4)`. Each has one construction there, and the
+three counts are equal (19 each); the merge report lists `M(4,3) x V_D16+`, a different VOA with the characters of
+`M(4,3) x V_E8^2`, among the other groups of the identification. [schema8.md](schema8.md) has the queries for one VOA
+and one vector in full.
 
 Exclusions are in `archive.db`:
 
@@ -443,7 +627,7 @@ voa-admin vvmf characters --c 33/2 --points points.json --depth 10 < rec.json
 The characters of a VOA, from its construction:
 
 ```bash
-voa-admin charlib build --depth 10 "$(sqlite3 db/rcft.db "SELECT construction FROM voa WHERE label = 'V33o2.1'")"
+voa-admin charlib build --depth 10 "$(sqlite3 db/rcft.db "SELECT construction FROM voa_shown WHERE label = 'V33o2.1'")"
 ```
 
 ## Other tools
@@ -456,6 +640,11 @@ voa-admin charlib build --depth 10 "$(sqlite3 db/rcft.db "SELECT construction FR
   datum;
 - `voa-admin charlib build|name|kinds`: the character library;
 - `voa-admin db status|snapshot|migrate`: database administration;
-- `voa-admin rcft names --rcft db/rcft.db`: checks the VOA names.
+- `voa-admin rcft names --rcft db/rcft.db`: checks the names of the constructions;
+- `voa-admin rcft groups --rcft db/rcft.db`: checks the group of every extension against its exact size;
+- `voa-admin rcft same-characters|counts|twice --rcft db/rcft.db`: the check of the VOA tables, the three counts, and
+  the VOAs that are one VOA;
+- `voa-admin rcft identities --rcft db/rcft.db [--record]`: the proven identities of the database against the
+  built-in ones.
 
 `record` is one record of `db/mtc.json`, extracted as above.

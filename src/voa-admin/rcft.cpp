@@ -30,14 +30,20 @@
 //   voa-admin rcft seed --catalogue C.db [--mtc db/mtc.json] [--depth 30] [--shard K/N] [--no-classification]
 //       --no-classification: only the spaces of the catalogue's theories, not the classification spaces of every datum
 //       (a catalogue of its own: the exotic VOAs known by theorem, data/charlib/exotic.json). A VOA of kind exotic carries
-//       the reference text of its entry.
+//       the reference text of its entry. A classification space whose datum and c carry an entry of
+//       data/charlib/exotic.json (a1a4 = A1,1^A4 on B21-01928 at c = 1) is blocked unless the catalogue holds that entry.
 //       The known VOAs as a merge plan: every catalogue theory with 0 < c <= 24 on
 //       an in-scope datum, grouped by (datum, c), plus the classification spaces (the rung c in (0, 1] of every datum,
 //       the rank-one datum at c = 8, 16, 24, possibly empty). Per space Xi from the exact S, the Xi certificate; per
 //       theory a read off its characters through its row map, C a + c0 = 0, and Xi P(a) = the characters exactly to
-//       `depth`; theories with equal a are one vector with several VOAs.
+//       `depth`; theories with equal a are one vector with several VOAs: all of them are in the plan ("voas"), and the
+//       merge decides nothing by the characters (a further one is stored, called the same VOA, or left pending by
+//       what is recorded).
 //
 //   voa-admin rcft names --rcft rcft.db
+//       (rcft.db 8: a name belongs to a construction; every construction is checked, a VOA shows the name of its
+//       primary construction, and "no two VOAs share a name" is over the names of all their constructions. Also:
+//       construction.current_group is the group computed from the spec.)
 //       The checks of doc/voa-names.md on the VOAs of rcft.db (read-only): (1) name_tex is set exactly when the name
 //       parses by the grammar, and is its TeX form; (3) a described VOA's name is pure text; (4) no two VOAs of one
 //       character space share a name; (5) the family is one of the 13 and the one of the construction; and every
@@ -48,7 +54,18 @@
 //       "same_construction": do the specs have one canonical form, lib/charlib/naming.hpp), and rows with one
 //       canonical construction anywhere ("same_construction"). Exit 1 on a failure.
 //
-//   voa-admin rcft twice --rcft rcft.db [--depth 30] [--charlib-cache DIR]
+//   voa-admin rcft groups --rcft rcft.db [--mirror-depth 8]
+//       The group of every extension in a stored name against the size of the extension, exactly (read-only;
+//       doc/voa-names.md, "The group of an extension"; src/voa-admin/groups.cpp). Exit 1 on a failure.
+//
+//   voa-admin rcft twice --rcft rcft.db [--depth 30] [--charlib-cache DIR] [--pairs KEEP=MERGE,...]
+//       rcft.db 8 (same_characters.cpp, twice8_cmd): the VOAs of one vector that are ONE VOA by construction or by a
+//       proven identity (they must be merged: one keeps its label, the constructions of the others become its
+//       constructions). Per set "keep" (the VOA with the smallest id), "merge" (each with "how": construction |
+//       identity and the identities), "characters" and "mergeable"; scripts/update-rcft-db.py --merge-stored-twice
+//       applies it. --pairs: two VOAs of one vector that a person calls one VOA ("pair": true, "how" empty: the merge
+//       writes 'decision' with its --reason); equal characters through the row maps are still required.
+//       Below: the same on a database at schema 7.
 //       The VOAs stored twice with the proof that they are one VOA (read-only): for every set of rows with one name
 //       on the same vectors, (a) the canonical forms of the specs agree (one construction by lowering: products
 //       reordered, catalogue models, recipes and manual theories lowered, simple-current extensions split over their
@@ -84,6 +101,7 @@
 #include "vvmf/orbits.hpp"
 #include "vvmf/characters.hpp"
 #include "vvmf/fundamental.hpp"
+#include "voas.hpp"
 
 using nlohmann::json;
 using voa::core::Cyclo;
@@ -1032,6 +1050,25 @@ int check(int argc, char** argv) {
                     } else
                         e["status"] = "identified";
                     e["voa"] = voa;
+                    // The identification returns groups, not a winner (lib/ident/search.hpp): the stored construction
+                    // is the representative of one group; the others are passed on, with the truncation, so that the
+                    // merge reports them and nothing is dropped silently. An identification made by an earlier version
+                    // has no groups: then only the number of matches is known.
+                    if (io.contains("groups")) {
+                        json other = json::array();
+                        for (const auto& g : io.at("groups"))
+                            if (!g.value("chosen", false))
+                                other.push_back({{"name", g.value("name", std::string())}, {"canonical", g.value("canonical", std::string())},
+                                                 {"kind", g.value("kind", std::string())}, {"md_check", g.value("md_check", std::string())},
+                                                 {"rebuilt", g.contains("rebuilt") ? g.at("rebuilt") : json()},
+                                                 {"n_constructions", g.value("n_constructions", 1)}});  // its spec: the host's ident_output
+                        e["ident_groups"] = {{"n_matches", io.value("n_matches", 0)}, {"n_groups", io.value("n_groups", 0)},
+                                             {"listed", io.value("listed", json::object())}, {"truncated", io.value("truncated", false)},
+                                             {"other", other}};
+                    } else if (io.value("n_matches", 0) > 1) {
+                        e["ident_groups"] = {{"n_matches", io.value("n_matches", 0)}, {"n_groups", nullptr}, {"other", json::array()},
+                                             {"note", "identified before the identification returned groups: the other matches are not known here"}};
+                    }
                 }
                 for (auto& kn : known) kn.consistent = kn.consistent || voa::ident::matches(kn.k, vr.t);
             }
@@ -1235,12 +1272,13 @@ int seed(int argc, char** argv) {
         const json& record = *recs.at(g.first);
         const Fmpq c(g.second);
         const int rank = record.at("rank").get<int>();
+        // c <= 1 and rank one: classification theorems list every VOA. At c = 1 and rank 21 the list holds A1,1^A4, the
+        // entry a1a4 of data/charlib/exotic.json: its catalogue must be seeded too
         const bool classification = !(Fmpq(1) < c) || rank == 1;
-        const bool a4_hole = c == Fmpq(1) && rank == 21;  // V_A1^A4 (rank 21) not built yet
         json res = {{"method", "seed"}, {"algo_version", 1}, {"complete", true}, {"target_key", voa::core::sha256_hex(space_key_src)},
                     {"md_key", g.first}, {"c", g.second}, {"atlas_id", record.at("atlas_id")}, {"params_hash", "catalogue"},
                     {"result_id", 0}, {"job_id", 0}, {"finished_at", 0},
-                    {"completeness", classification && !a4_hole ? "classification" : "partial"}};
+                    {"completeness", classification ? "classification" : "partial"}};
         json blocked = json::array(), rejected = json::array();
         Space sp{record, voa::core::modular_data_from_normalised(record), {}, {}, {}};
         sp.R = voa::vvmf::reduced_from_modular(sp.md, record.at("n_selfdual").get<int>(), record.at("n_pairs").get<int>(), c);
@@ -1341,7 +1379,7 @@ int seed(int argc, char** argv) {
             if (again) continue;
             if (!vecs.count(ak)) {
                 std::string status = "identified";
-                if (classification && !a4_hole) status = (c == Fmpq(24) && rank == 1 && a == json::array({0})) ? "identified" : "classified";
+                if (classification) status = (c == Fmpq(24) && rank == 1 && a == json::array({0})) ? "identified" : "classified";
                 vecs[ak] = {{"content_key", voa::core::sha256_hex(res["target_key"].get<std::string>() + "|" + a.dump())}, {"a", a},
                             {"verdict", "consistent"}, {"status", status}, {"flags", json::array()}, {"verified", vr.verified},
                             {"versions", json::object()}, {"voas", json::array()}, {"orbit_size", voa::vvmf::orbit_of(om, aq).size}};
@@ -1354,28 +1392,32 @@ int seed(int argc, char** argv) {
                 vecs[ak]["voas"].back()["reference"] = voa::charlib::exotic_entry(t.spec.at("id").get<std::string>()).at("reference");
           }
         }
-        // one VOA per vector: constructions with equal characters are presentations of one VOA (C2,1 = SO(5)_1, A1,5 =
-        // the catalogue model SU(2)_5, an extension = its recipe), except holomorphic VOAs, which are told apart by V_1
-        // (V_E8^2 and V_D16+, Schellekens' entries of equal dim V_1). The kept one is the first in catalogue order (the
-        // order of catalogue build: the series families, then the catalogue models, then the specs of the --specs
-        // files): the theories are read and appended in id order, so the first is the same.
+        // Every theory of a vector is passed on ("voas", in catalogue order). A character vector does not determine a
+        // VOA, so nothing is decided here: the merge takes the first as a row when the vector is free, and each further
+        // one is a stored VOA only by its content key, a retired key or its canonical form (one construction, or a
+        // proven identity); otherwise it is stored when data/voa/same-characters.json records it as a different VOA
+        // (the holomorphic VOAs of equal dim V_1) and is pending when nothing is recorded (scripts/update-rcft-db.py;
+        // doc/voa-names.md, "Several VOAs on one character vector").
         json vv = json::array();
         for (auto& [k, v] : vecs) {
-            json all = v["voas"];
-            bool holo = true;
-            for (const auto& x : all) holo = holo && x.at("construction").value("kind", std::string()) == "holomorphic";
-            if (!holo && all.size() > 1) {
-                json alt = json::array();
-                for (size_t i = 1; i < all.size(); ++i) alt.push_back({{"content_key", all[i].at("content_key")}, {"name", all[i].at("name")},
-                                                                       {"family", all[i].at("family")}, {"construction", all[i].at("construction")}});
-                v["voas"] = json::array({all[0]});
-                v["alternatives"] = alt;
-            }
             v["voa"] = v["voas"][0];
             vv.push_back(v);
         }
         if (!cert.pass) blocked.push_back("the Xi certificate fails");
         if (classification && !rejected.empty()) blocked.push_back("a theory of a classification space fails the exact verification");
+        // A classification space lists every VOA of its theorem. One that charlib does not build is an entry of
+        // data/charlib/exotic.json on this datum at this c (a1a4 = A1,1^A4 at c = 1, rank 21) and comes from a catalogue
+        // of its own: without it the space would be called complete without that VOA, so it does not merge.
+        if (classification)
+            for (const auto& e : voa::charlib::exotic_entries()) {
+                const std::string eid = e.at("id").get<std::string>();
+                if (e.at("atlas_id") != record.at("atlas_id") || !(Fmpq(e.at("c").get<std::string>()) == c)) continue;
+                bool have = false;
+                for (const auto& t : theories) have = have || (t.spec.value("kind", std::string()) == "exotic" && t.spec.value("id", std::string()) == eid);
+                if (!have)
+                    blocked.push_back("the classification lists " + e.at("name").get<std::string>() + " (the entry " + eid +
+                                      " of data/charlib/exotic.json), which this catalogue does not hold");
+            }
         res["vectors"] = vv;
         res["rejected"] = rejected;
         res["theories"] = theories.size();
@@ -1389,66 +1431,116 @@ int seed(int argc, char** argv) {
 
 }  // namespace
 
+int rcft_groups(int argc, char** argv);  // src/voa-admin/groups.cpp
+
 int names_cmd(int argc, char** argv) {
     const std::string path = opt(argc, argv, "--rcft");
     if (path.empty()) throw std::invalid_argument("--rcft is required");
     Db db(path, Db::Mode::read_only);
+    voa::admin::require_schema8(db, "rcft names");
+    voa::admin::use_identities_of(db);
+    // rcft.db 8: a name belongs to a construction, and a VOA shows the name of its primary construction. Every
+    // construction is checked; "voa" in an entry is the label of the construction's VOA.
     struct V {
-        std::string label, name, family;
-        std::optional<std::string> tex;
+        std::string label, name, family, key;
+        std::optional<std::string> tex, group;
         json spec;
+        bool primary = false;
+        std::int64_t id = 0, voa = 0;
     };
     std::vector<V> vs;
     {
-        Stmt q(db, "SELECT label, name, name_tex, family, construction FROM voa ORDER BY id");
-        while (q.step()) vs.push_back({q.col_text(0), q.col_text(1), q.col_text(3), q.col_opt_text(2), json::parse(q.col_text(4))});
+        Stmt q(db, "SELECT v.label, c.name, c.name_tex, c.family, c.spec, c.content_key, c.current_group, c.id = v.primary_construction, c.id, v.id "
+                   "FROM construction c JOIN voa v ON v.id = c.voa_id ORDER BY c.id");
+        while (q.step())
+            vs.push_back({q.col_text(0), q.col_text(1), q.col_text(3), q.col_text(5), q.col_opt_text(2), q.col_opt_text(6), json::parse(q.col_text(4)),
+                          q.col_int(7) != 0, q.col_int(8), q.col_int(9)});
     }
     std::vector<json> specs;
     for (const auto& v : vs) specs.push_back(v.spec);
     const auto set = voa::charlib::voa_names(specs);
     const auto& fams = voa::charlib::voa_families();
     json fail = {{"tex", json::array()}, {"description", json::array()}, {"family", json::array()}, {"name", json::array()},
-                 {"shared_in_space", json::array()}, {"stored_twice", json::array()}, {"same_construction", json::array()}};
-    json families = json::object(), described = json::array();
-    long named = 0, with_disc = 0;
-    std::map<std::string, size_t> by_label;
+                 {"shared_in_space", json::array()}, {"stored_twice", json::array()}, {"same_construction", json::array()},
+                 {"current_group", json::array()}};
+    json families = json::object(), described = json::array(), group_undecided = json::array();
+    long named = 0, with_disc = 0, with_group = 0;
+    std::set<std::int64_t> voa_ids;
+    auto who = [](const V& v) { return json{{"voa", v.label}, {"construction", v.key}, {"primary", v.primary}}; };
     for (size_t i = 0; i < vs.size(); ++i) {
         const auto& v = vs[i];
-        by_label[v.label] = i;
+        voa_ids.insert(v.voa);
         families[v.family] = families.value(v.family, 0L) + 1;
         // (1) a TeX form exactly when the name parses, and the TeX form of the name
         const auto t = voa::charlib::tex_of(v.name);
-        if (t.has_value() != v.tex.has_value() || (t && *t != *v.tex))
-            fail["tex"].push_back({{"voa", v.label}, {"name", v.name}, {"name_tex", v.tex ? json(*v.tex) : json()}});
+        if (t.has_value() != v.tex.has_value() || (t && *t != *v.tex)) {
+            json e = who(v);
+            e.update({{"name", v.name}, {"name_tex", v.tex ? json(*v.tex) : json()}});
+            fail["tex"].push_back(e);
+        }
         if (v.tex) {
             ++named;
             with_disc += v.tex->find("\\,[") != std::string::npos;
         } else {
             described.push_back({{"voa", v.label}, {"name", v.name}});
             // (3) pure text
-            if (const auto why = voa::charlib::description_problem(v.name); !why.empty())
-                fail["description"].push_back({{"voa", v.label}, {"name", v.name}, {"why", why}});
+            if (const auto why = voa::charlib::description_problem(v.name); !why.empty()) {
+                json e = who(v);
+                e.update({{"name", v.name}, {"why", why}});
+                fail["description"].push_back(e);
+            }
         }
-        if (voa::charlib::has_forbidden_token(v.name)) fail["name"].push_back({{"voa", v.label}, {"name", v.name}, {"why", "a key or a code path"}});
+        if (voa::charlib::has_forbidden_token(v.name)) {
+            json e = who(v);
+            e.update({{"name", v.name}, {"why", "a key or a code path"}});
+            fail["name"].push_back(e);
+        }
         // (5) the family of the construction, one of the 13
         const auto& w = set.names[i];
-        if (std::find(fams.begin(), fams.end(), v.family) == fams.end() || v.family != w.family)
-            fail["family"].push_back({{"voa", v.label}, {"family", v.family}, {"construction", w.family}});
+        if (std::find(fams.begin(), fams.end(), v.family) == fams.end() || v.family != w.family) {
+            json e = who(v);
+            e.update({{"family", v.family}, {"computed", w.family}});
+            fail["family"].push_back(e);
+        }
         // the stored name is the naming function's
-        if (v.name != w.name || (v.tex ? *v.tex : std::string()) != w.tex)
-            fail["name"].push_back({{"voa", v.label}, {"name", v.name}, {"computed", w.name}});
+        if (v.name != w.name || (v.tex ? *v.tex : std::string()) != w.tex) {
+            json e = who(v);
+            e.update({{"name", v.name}, {"computed", w.name}});
+            if (!w.error.empty()) e["error"] = w.error;  // why the naming code gives no name (an undecided group, ...)
+            fail["name"].push_back(e);
+        }
+        // the whole current group is the one computed from the spec
+        const auto status = voa::charlib::current_group_status(v.spec);
+        const auto& g = status.group;
+        with_group += v.group.has_value();
+        if ((g ? std::optional<std::string>(g->group) : std::nullopt) != v.group) {
+            json e = who(v);
+            e.update({{"name", v.name}, {"current_group", v.group ? json(*v.group) : json()}, {"computed", g ? json(g->group) : json()}});
+            fail["current_group"].push_back(e);
+        }
+        // a group that cannot be decided is said (it is not "no group"); `voa-admin rcft groups` fails on it where the
+        // name writes a group
+        if (!status.undecided.empty()) {
+            json e = who(v);
+            e.update({{"name", v.name}, {"why", status.undecided}});
+            group_undecided.push_back(e);
+        }
     }
-    // (4) no two VOAs of one character space share a name; one name on the same vectors is a VOA stored twice
+    // (4) no two VOAs of one character space share a name (the names of all their constructions); two VOAs with one
+    // name on the same vectors are a VOA stored twice. Two constructions of ONE VOA may share a name: they are the
+    // same construction under two specs, or two constructions that the name does not tell apart.
     std::map<std::string, std::map<std::string, std::set<std::string>>> space_names;  // space -> name -> VOAs
     std::map<std::string, std::set<std::string>> vectors_of;                            // VOA -> its vectors
     {
-        Stmt q(db, "SELECT v.label, v.name, cv.label, cs.label FROM voa_realization r JOIN voa v ON v.id = r.voa_id "
-                   "JOIN character_vector cv ON cv.id = r.vector_id JOIN character_space cs ON cs.id = cv.space_id");
+        Stmt q(db, "SELECT v.label, c.name, cv.label, cs.label FROM realization r JOIN construction c ON c.id = r.construction_id "
+                   "JOIN voa v ON v.id = c.voa_id JOIN character_vector cv ON cv.id = r.vector_id JOIN character_space cs ON cs.id = cv.space_id");
         while (q.step()) {
             space_names[q.col_text(3)][q.col_text(1)].insert(q.col_text(0));
             vectors_of[q.col_text(0)].insert(q.col_text(2));
         }
     }
+    std::map<std::string, std::vector<size_t>> rows_of;  // VOA -> its constructions
+    for (size_t i = 0; i < vs.size(); ++i) rows_of[vs[i].label].push_back(i);
     for (const auto& [space, names] : space_names)
         for (const auto& [name, voas] : names) {
             if (voas.size() < 2) continue;
@@ -1459,29 +1551,49 @@ int names_cmd(int argc, char** argv) {
                 fail["shared_in_space"].push_back(e);
                 continue;
             }
-            // one name on the same vectors: a VOA stored twice. One construction when the canonical forms agree
+            // one name on the same vectors in several VOAs: a VOA stored twice. One construction when the forms agree
             // (voa-admin rcft twice has the proof and the plan); else a person decides: one VOA, or a discriminator
-            std::set<std::string> forms;
-            for (const auto& l : voas) forms.insert(set.names[by_label.at(l)].canonical);
+            std::set<std::string> forms, with_identities;
+            for (const auto& l : voas)
+                for (size_t i : rows_of[l])
+                    if (vs[i].name == name) {
+                        forms.insert(set.names[i].construction_form);
+                        with_identities.insert(set.names[i].canonical);
+                    }
             e["same_construction"] = forms.size() == 1 && !forms.begin()->empty();
+            e["same_voa_by_identity"] = with_identities.size() == 1 && !with_identities.begin()->empty();
             fail["stored_twice"].push_back(e);
         }
-    {  // one canonical construction in two rows that are not a stored-twice set (other vectors): never expected
-        std::map<std::string, std::vector<std::string>> by_form;
+    // (VOAs with DIFFERENT names on one vector are not seen here: `voa-admin rcft same-characters` lists every vector
+    // with several VOAs and fails unless every pair of them is covered by a relation)
+    {  // one canonical form (one VOA, by construction or by a proven identity) in constructions of several VOAs: on the
+       // same vectors they must be merged (same-characters says so too); on different vectors it is never expected,
+       // and with an identity it means that the identity is wrong
+        std::map<std::string, std::set<std::string>> by_form;
         for (size_t i = 0; i < vs.size(); ++i)
-            if (!set.names[i].canonical.empty()) by_form[set.names[i].canonical].push_back(vs[i].label);
+            if (!set.names[i].canonical.empty()) by_form[set.names[i].canonical].insert(vs[i].label);
         for (const auto& [form, labels] : by_form) {
             if (labels.size() < 2) continue;
             bool together = true;
-            for (const auto& l : labels) together = together && vectors_of[l] == vectors_of[labels[0]];
-            if (!together) fail["same_construction"].push_back({{"voas", labels}, {"name", set.names[by_label.at(labels[0])].name}});
+            for (const auto& l : labels) together = together && vectors_of[l] == vectors_of[*labels.begin()];
+            json e = {{"voas", labels}, {"on_the_same_vectors", together}};
+            fail["same_construction"].push_back(e);
         }
+    }
+    // the names that constructions of different VOAs still share after the discriminators (anywhere in the table)
+    json shared = json::array();
+    for (const auto& g : set.unresolved) {
+        std::set<std::string> labels;
+        for (size_t i : g) labels.insert(vs[i].label);
+        if (labels.size() > 1) shared.push_back({{"name", set.names[g[0]].name}, {"voas", labels}});
     }
     const json twice = fail["stored_twice"];
     long nfail = 0;
     for (const auto& [k, v] : fail.items()) nfail += static_cast<long>(v.size());
-    const json out = {{"rcft", path}, {"voas", vs.size()}, {"named", named}, {"described", described}, {"with_discriminator", with_disc},
-                      {"families", families}, {"failures", fail}, {"failed", nfail}, {"stored_twice", twice}, {"ok", nfail == 0}};
+    const json out = {{"rcft", path}, {"voas", voa_ids.size()}, {"constructions", vs.size()}, {"named", named}, {"described", described},
+                      {"with_discriminator", with_disc}, {"with_current_group", with_group},
+                      {"current_group_undecided", group_undecided}, {"families", families},
+                      {"shared_names", shared}, {"failures", fail}, {"failed", nfail}, {"stored_twice", twice}, {"ok", nfail == 0}};
     std::cout << out.dump(1) << "\n";
     return nfail == 0 ? 0 : 1;
 }
@@ -1513,12 +1625,16 @@ std::string same_characters(const voa::charlib::CharTable& A, const std::vector<
     return "";
 }
 
+int twice8_cmd(Db& db, int argc, char** argv);  // same_characters.cpp: rcft.db 8
+
+// twice on a database at schema 7 (kept for a file that is not migrated; rcft.db 8: twice8_cmd)
 int twice_cmd(int argc, char** argv) {
     const std::string path = opt(argc, argv, "--rcft");
     const int depth = std::stoi(opt(argc, argv, "--depth", "30"));
     if (path.empty()) throw std::invalid_argument("--rcft is required");
     if (const std::string cdir = opt(argc, argv, "--charlib-cache"); !cdir.empty()) voa::charlib::set_cache_dir(cdir);
     Db db(path, Db::Mode::read_only);
+    if (voa::admin::schema_version(db) >= 8) return twice8_cmd(db, argc, argv);
     struct V {
         std::int64_t id;
         std::string label, name, key, c;
@@ -1563,7 +1679,7 @@ int twice_cmd(int argc, char** argv) {
         json vecs = json::array();
         for (const auto& [l, x] : vs[i].real) vecs.push_back({{"label", l}, {"id", x.first}, {"row_map", x.second}});
         return json{{"label", vs[i].label},       {"id", vs[i].id},           {"content_key", vs[i].key}, {"kind", vs[i].spec.value("kind", std::string())},
-                    {"construction", vs[i].spec}, {"canonical", set.names[i].canonical}, {"vectors", vecs}};
+                    {"construction", vs[i].spec}, {"canonical", set.names[i].construction_form}, {"vectors", vecs}};
     };
     std::map<size_t, voa::charlib::CharTable> tables;
     auto table = [&](size_t i) -> const voa::charlib::CharTable& {
@@ -1586,12 +1702,14 @@ int twice_cmd(int argc, char** argv) {
             why.push_back(native.empty() ? "no survivor rule: every construction is of an earlier kind" : "no survivor rule: several constructions are not of an earlier kind");
         e["keep"] = row(keep);
         e["retire"] = json::array();
-        bool same = !set.names[keep].canonical.empty();
+        // by construction alone (construction_form): a proven identity is a reason to call two rows one VOA, not to
+        // merge them here (their names differ, so they are not a stored-twice set anyway)
+        bool same = !set.names[keep].construction_form.empty();
         std::string cwhy;
         for (size_t i : rows) {
             if (i == keep) continue;
             e["retire"].push_back(row(i));
-            same = same && set.names[i].canonical == set.names[keep].canonical;
+            same = same && set.names[i].construction_form == set.names[keep].construction_form;
             if (vs[i].c != vs[keep].c && cwhy.empty()) cwhy = "the stored central charges differ";
             for (const auto& [l, x] : vs[i].real) {
                 if (!cwhy.empty()) break;
@@ -1621,19 +1739,33 @@ int twice_cmd(int argc, char** argv) {
     return 0;
 }
 
+int same_characters_cmd(int argc, char** argv);  // src/voa-admin/same_characters.cpp
+int decide_cmd(int argc, char** argv);
+int rcft_migrate_voas(int argc, char** argv);  // src/voa-admin/voas.cpp
+int rcft_counts(int argc, char** argv);
+int rcft_identities(int argc, char** argv);
+
 int rcft_command(int argc, char** argv) {
     try {
         if (argc < 1) {
-            std::fprintf(stderr, "usage: voa-admin rcft import-mtc|check|seed|orbits|names|twice ... (src/voa-admin/rcft.cpp)\n");
+            std::fprintf(stderr, "usage: voa-admin rcft import-mtc|check|seed|orbits|names|twice|groups|same-characters|decide|chain|counts|"
+                                 "identities|migrate-voas ... (src/voa-admin/rcft.cpp, same_characters.cpp, voas.cpp, groups.cpp)\n");
             return 2;
         }
         const std::string sub = argv[0];
+        if (sub == "groups") return rcft_groups(argc - 1, argv + 1);  // src/voa-admin/groups.cpp
         if (sub == "import-mtc") return import_mtc(argc - 1, argv + 1);
         if (sub == "check") return check(argc - 1, argv + 1);
         if (sub == "seed") return seed(argc - 1, argv + 1);
         if (sub == "orbits") return orbits_cmd(argc - 1, argv + 1);
         if (sub == "names") return names_cmd(argc - 1, argv + 1);
         if (sub == "twice") return twice_cmd(argc - 1, argv + 1);
+        if (sub == "same-characters") return same_characters_cmd(argc - 1, argv + 1);
+        if (sub == "decide") return decide_cmd(argc - 1, argv + 1);
+        if (sub == "chain") return rcft_chain(argc - 1, argv + 1);
+        if (sub == "migrate-voas") return rcft_migrate_voas(argc - 1, argv + 1);
+        if (sub == "counts") return rcft_counts(argc - 1, argv + 1);
+        if (sub == "identities") return rcft_identities(argc - 1, argv + 1);
         std::fprintf(stderr, "voa-admin rcft: unknown subcommand '%s'\n", sub.c_str());
         return 2;
     } catch (const std::exception& e) {

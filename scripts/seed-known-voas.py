@@ -9,7 +9,9 @@ cannot replace it mid-run. The plan covers:
 - every catalogue theory on an in-scope datum with 0 < c <= 24;
 - the classification spaces (the rung c in (0, 1] of every datum, and the rank-one datum at c = 8, 16, 24).
 For each space it computes Xi from the exact S and the Xi certificate. For each theory it reads a off the characters
-and checks that Xi P(a) equals them exactly to depth 30.
+and checks that Xi P(a) equals them exactly to depth 30. Theories with equal characters are one vector, and every one
+of them is in the plan: the merge places each (one VOA by construction or by a proven identity, VOAs that the record
+of decisions calls different, or a pending construction; see scripts/update-rcft-db.py).
 
 Seeded spaces are `classification` (c <= 1, rank one) or `partial`; a later bootstrap merge must keep every seeded
 vector and turns `partial` into `bootstrap`. The shards are combined into <out-dir>/seed-<ts>.plan.json and a summary is
@@ -111,7 +113,7 @@ def main() -> int:
         s[f"spaces {r['completeness']}"] += 1
         s["spaces blocked"] += not r["mergeable"]
         s["vectors"] += len(r["vectors"])
-        s["voas"] += sum(len(v["voas"]) for v in r["vectors"])
+        s["constructions"] += sum(len(v["voas"]) for v in r["vectors"])  # several on a vector can be one VOA or several
         s["theories rejected"] += len(r.get("rejected", []))
         for v in r["vectors"]:
             s[f"vectors {v['status']}"] += 1

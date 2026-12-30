@@ -3,7 +3,7 @@ import pathlib
 import sqlite3
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-VERSION = {"rcft": "7", "bootstrap_data": "4", "archive": "4", "catalogue": "1", "candidates": "2"}  # bump with the schema file
+VERSION = {"rcft": "8", "bootstrap_data": "4", "archive": "4", "catalogue": "1", "candidates": "2"}  # bump with the schema file
 
 
 def test_every_schema_loads():

@@ -1,0 +1,594 @@
+{
+ "kind": "voa-identities",
+ "about": "Constructions that are one VOA by a theorem (doc/voa-names.md, \"Proven identities\"). lib/charlib/naming applies them to factors, so that a product inherits them; voa-admin charlib identities checks each one on characters (equal characters are necessary, not sufficient: the identity holds by its reference). An identity has any number of sides. basis: theorem = stated in the reference; standard = a textbook fact whose argument is written in the entry and which has no citation in the repository yet; such an entry is used only after a review by the authors (field \"reviewed\"). rcft.db schema 8 stores this file in the tables identity and identity_side (voa-admin rcft identities --record; doc/schema8.md).",
+ "identities": [
+  {
+   "id": "paper2-no6",
+   "statement": "Ex(E6,1 x M(7,6)_D; Z3) = Com(Ex(A1,5 x E7,1; Z2), V_E8^2)",
+   "basis": "theorem",
+   "reference": "Part II (Wang, Huang, Lee, The Landscape of Rational Conformal Field Theories II: Constructing VOAs), Appendix B, Candidate No. 6: the two names are joined by the sign for two constructions of the same VOA (Appendix A: \"If two names are joined by this sign, they describe two constructions of the same VOA\")",
+   "sides": [
+    {
+     "name": "Ex(E6,1 x M(7,6)_D; Z3)",
+     "spec": {
+      "kind": "c8",
+      "recipe": {
+       "kind": "sce",
+       "blocks": [
+        "TriPotts3",
+        "E6,1"
+       ],
+       "generators": [
+        [
+         [
+          0,
+          1
+         ],
+         [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+         ]
+        ]
+       ]
+      }
+     },
+     "stored": "a factor of V55o7.5, V55o7.2, V103o14.3"
+    },
+    {
+     "name": "Com(Ex(A1,5 x E7,1; Z2), V_E8^2)",
+     "spec": {
+      "c": "48/7",
+      "family": null,
+      "id": 197,
+      "kind": "manual",
+      "n1": 78,
+      "source": "isolated",
+      "theory": "Ex(E6,1 L6/7)"
+     },
+     "stored": "V48o7.1; a factor of V55o7.6, V55o7.7, V103o14.4"
+    }
+   ]
+  },
+  {
+   "id": "paper2-no38",
+   "statement": "Ex(PF9; Z3) = Com(E8,3, V(E8,1^3))",
+   "basis": "theorem",
+   "reference": "Part II (Wang, Huang, Lee, The Landscape of Rational Conformal Field Theories II: Constructing VOAs), Appendix B, Candidate No. 38: the two names are joined by the sign for two constructions of the same VOA (Appendix A: \"If two names are joined by this sign, they describe two constructions of the same VOA\")",
+   "sides": [
+    {
+     "name": "Ex(PF9; Z3)",
+     "spec": {
+      "kind": "c8",
+      "recipe": {
+       "kind": "sce",
+       "blocks": [
+        "PF9"
+       ],
+       "generators": [
+        [
+         [
+          0,
+          6
+         ]
+        ]
+       ]
+      }
+     },
+     "stored": "a factor of V27o11.1, V234o55.2, V366o55.3"
+    },
+    {
+     "name": "Com(E8,3, V(E8,1^3))",
+     "spec": {
+      "c": "16/11",
+      "family": null,
+      "id": 676,
+      "kind": "manual",
+      "n1": 0,
+      "source": "isolated",
+      "theory": "E8,1^3/(E8)_3"
+     },
+     "stored": "V16o11.1; a factor of V27o11.3, V234o55.3, V366o55.4"
+    }
+   ]
+  },
+  {
+   "id": "paper2-no277",
+   "statement": "Com(A1,4 x E7,1, V_E8^2) = A1,1 x Ex(F4,1 x M(6,5))",
+   "basis": "theorem",
+   "reference": "Part II (Wang, Huang, Lee, The Landscape of Rational Conformal Field Theories II: Constructing VOAs), Appendix B, Candidate No. 277: the two names are joined by the sign for two constructions of the same VOA (Appendix A: \"If two names are joined by this sign, they describe two constructions of the same VOA\")",
+   "sides": [
+    {
+     "name": "Com(A1,4 x E7,1, V_E8^2)",
+     "spec": {
+      "kind": "c8",
+      "recipe": {
+       "ambient": "E8^2",
+       "ext": null,
+       "kind": "coset",
+       "steps": [
+        [
+         "E8>E7A1",
+         [
+          "E8a"
+         ],
+         [
+          "s1",
+          "s2"
+         ]
+        ],
+        [
+         "E8>E7A1",
+         [
+          "E8b"
+         ],
+         [
+          "s17",
+          "s18"
+         ]
+        ],
+        [
+         "E7>A13F4",
+         [
+          "s1"
+         ],
+         [
+          "s70",
+          "s71"
+         ]
+        ],
+        [
+         "A1,1xA1,3",
+         [
+          "s18",
+          "s70"
+         ],
+         [
+          "s318",
+          "s319"
+         ]
+        ]
+       ],
+       "sub": [
+        "s17",
+        "s318"
+       ]
+      }
+     },
+     "stored": "V7.32"
+    },
+    {
+     "name": "A1,1 x Ex(F4,1 x M(6,5))",
+     "spec": {
+      "factors": [
+       {
+        "g": "A1",
+        "k": 1,
+        "kind": "affine"
+       },
+       {
+        "c": "6",
+        "family": null,
+        "id": 680,
+        "kind": "manual",
+        "n1": 52,
+        "source": "isolated",
+        "theory": "Ex(F4,1 L4/5)"
+       }
+      ],
+      "kind": "product"
+     },
+     "stored": "V7.49"
+    }
+   ],
+   "note": "A1,4 is the diagonal of an A1,3 in one copy of E8 and the A1,1 next to E7,1 in the other, so this commutant does not split over the two copies; the identity is the paper's."
+  },
+  {
+   "id": "paper2-no458",
+   "statement": "Com(A1,11, V_E8) = A1,1 x Com(Ex(A1,1 x A1,11; Z2), V_E8)",
+   "basis": "theorem",
+   "reference": "Part II (Wang, Huang, Lee, The Landscape of Rational Conformal Field Theories II: Constructing VOAs), Appendix B, Candidate No. 458: the two names are joined by the sign for two constructions of the same VOA (Appendix A: \"If two names are joined by this sign, they describe two constructions of the same VOA\")",
+   "sides": [
+    {
+     "name": "Com(A1,11, V_E8)",
+     "spec": {
+      "kind": "c8",
+      "recipe": {
+       "factors": [
+        {
+         "coroots": [
+          [
+           "8",
+           "12",
+           "16",
+           "24",
+           "20",
+           "16",
+           "11",
+           "6"
+          ]
+         ],
+         "level": 11,
+         "n": 1,
+         "series": "A"
+        }
+       ],
+       "kind": "e8_commutant"
+      }
+     },
+     "stored": "V71o13.1"
+    },
+    {
+     "name": "A1,1 x Com(Ex(A1,1 x A1,11; Z2), V_E8)",
+     "spec": {
+      "factors": [
+       {
+        "g": "A1",
+        "k": 1,
+        "kind": "affine"
+       },
+       {
+        "kind": "c8",
+        "recipe": {
+         "currents": [
+          [
+           1,
+           11
+          ]
+         ],
+         "factors": [
+          {
+           "coroots": [
+            [
+             "0",
+             "0",
+             "0",
+             "0",
+             "0",
+             "0",
+             "1",
+             "0"
+            ]
+           ],
+           "level": 1,
+           "n": 1,
+           "series": "A"
+          },
+          {
+           "coroots": [
+            [
+             "8",
+             "12",
+             "16",
+             "24",
+             "20",
+             "16",
+             "11",
+             "6"
+            ]
+           ],
+           "level": 11,
+           "n": 1,
+           "series": "A"
+          }
+         ],
+         "kind": "e8_commutant"
+        }
+       }
+      ],
+      "kind": "product"
+     },
+     "stored": "V71o13.2"
+    }
+   ]
+  },
+  {
+   "id": "lattice-u1-16-z2",
+   "statement": "Ex(U1(16); Z2) = U1(4)",
+   "basis": "standard",
+   "reference": "U1(N) is the lattice VOA of sqrt(N) Z (doc/voa-names.md, Atoms); its module j = 8 for N = 16 is the coset of the vector 8/sqrt(16) = 2, so the extension by it is the lattice VOA of the lattice generated by a vector of norm 4, which is U1(4): the extension of a lattice VOA V_L by the modules of a subgroup M/L of L*/L with M even is V_M.",
+   "sides": [
+    {
+     "name": "U1(4)",
+     "spec": {
+      "kind": "c8",
+      "recipe": {
+       "kind": "sce",
+       "blocks": [
+        "U1(4)"
+       ],
+       "generators": []
+      }
+     },
+     "stored": "a factor of V55o7.7"
+    },
+    {
+     "name": "Ex(U1(16); Z2)",
+     "spec": {
+      "kind": "c8",
+      "recipe": {
+       "kind": "sce",
+       "blocks": [
+        "U1(16)"
+       ],
+       "generators": [
+        [
+         8
+        ]
+       ]
+      }
+     },
+     "stored": "a factor of V55o7.2"
+    }
+   ],
+   "reviewed": "Reviewed by the authors: confirmed; no citation is needed."
+  },
+  {
+   "id": "lattice-u1-2-a1",
+   "statement": "U1(2) = A1,1",
+   "basis": "standard",
+   "reference": "doc/voa-names.md, Atoms: \"Level-one simply-laced algebras are lattice VOAs\" (the Frenkel-Kac construction); the root lattice of A1 is sqrt(2) Z.",
+   "sides": [
+    {
+     "name": "A1,1",
+     "spec": {
+      "kind": "affine",
+      "g": "A1",
+      "k": 1
+     }
+    },
+    {
+     "name": "U1(2)",
+     "spec": {
+      "kind": "c8",
+      "recipe": {
+       "kind": "sce",
+       "blocks": [
+        "U1(2)"
+       ],
+       "generators": []
+      }
+     }
+    }
+   ],
+   "reviewed": "Reviewed by the authors: confirmed; no citation is needed."
+  },
+  {
+   "id": "lattice-d16-plus",
+   "statement": "Ex(D16,1; Z2) = V_D16+",
+   "basis": "standard",
+   "reference": "The conformal embedding D16,1 in D16+ (the catalogue build lists it under same_voa, voa-admin catalogue build). D16+ is the lattice generated by D16 and one spinor class; the two spinor classes give isomorphic lattices (the diagram automorphism of D16).",
+   "sides": [
+    {
+     "name": "V_D16+",
+     "spec": {
+      "kind": "holomorphic",
+      "c": 16,
+      "V1": "D16,1"
+     },
+     "stored": "V16.3"
+    },
+    {
+     "name": "Ex(D16,1; Z2) by the spinor s",
+     "spec": {
+      "kind": "c8",
+      "recipe": {
+       "kind": "sce",
+       "blocks": [
+        "D16,1"
+       ],
+       "generators": [
+        [
+         [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+         ]
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "name": "Ex(D16,1; Z2) by the spinor c",
+     "spec": {
+      "kind": "c8",
+      "recipe": {
+       "kind": "sce",
+       "blocks": [
+        "D16,1"
+       ],
+       "generators": [
+        [
+         [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+         ]
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "reviewed": "Reviewed by the authors: confirmed; no citation is needed."
+  },
+  {
+   "id": "com-e7-e8",
+   "statement": "Com(E7,1, V_E8) = A1,1",
+   "basis": "standard",
+   "reference": "The argument, besides the conformal embedding E7,1 x A1,1 in E8,1 (Part II, Appendix D, eq. (D.35), which cites Dynkin's classification for it). V_E8 = E7,1 x A1,1 + (the module of the 56) x (the module of the 2), the branching rule E8>E7A1 of charlib: the states on which E7,1 acts trivially are the vacuum module of A1,1.",
+   "sides": [
+    {
+     "name": "A1,1",
+     "spec": {
+      "kind": "affine",
+      "g": "A1",
+      "k": 1
+     }
+    },
+    {
+     "name": "Com(E7,1, V_E8)",
+     "spec": {
+      "kind": "c8",
+      "recipe": {
+       "kind": "coset",
+       "ambient": "E8",
+       "steps": [
+        [
+         "E8>E7A1",
+         [
+          "E8a"
+         ],
+         [
+          "s1",
+          "s2"
+         ]
+        ]
+       ],
+       "sub": [
+        "s1"
+       ],
+       "ext": null
+      }
+     },
+     "stored": "a factor of V45o7.1 after the rule e8-split"
+    }
+   ],
+   "note": "Needed, with the symmetry so16-so8-so8, to bring V45o7.1 = Com(E7,1 x Ex(A1,12; Z2), V_E8^2) to the form of V45o7.3 after the splitting rule. Part II writes no sign of identity at Candidate No. 286.",
+   "reviewed": "Reviewed by the authors: confirmed; no citation is needed."
+  }
+ ],
+ "rules": [
+  {
+   "id": "e8-split",
+   "statement": "Com(U_1 x ... x U_k, V_E8^k) = Com(U_1, V_E8) x ... x Com(U_k, V_E8) when U_i lies in the i-th copy",
+   "basis": "standard",
+   "reference": "The commutant of a tensor product of subalgebras of the tensor factors is the tensor product of the commutants. Applied by lib/charlib/naming (coset_split_specs, e16_split_specs) to a recipe every step of which stays in one copy and whose extension group is the product of its parts; not a list. Part II, Table 25, separates the two copies of V_E8 by a vertical line.",
+   "reviewed": "Reviewed by the authors: confirmed; no citation is needed."
+  }
+ ],
+ "symmetries": [
+  {
+   "id": "so16-so8-so8",
+   "statement": "The two factors so(8) of so(8) + so(8) in so(16) can be exchanged: the two outputs of the step SO(16)>SO(8) of a recipe are interchangeable",
+   "rule": "SO(16)>SO(8)",
+   "interchangeable": [
+    0,
+    1
+   ],
+   "basis": "standard",
+   "reference": "The two factors of so(8) + so(8) in so(16) are exchanged by the element of SO(16) that swaps the two blocks of eight coordinates (eight transpositions, determinant 1), an inner automorphism of so(16) and of every VOA whose currents contain it.",
+   "reviewed": "Reviewed by the authors: confirmed; no citation is needed."
+  },
+  {
+   "id": "e8-copies",
+   "statement": "The two copies of V_E8 in V_E8 x V_E8 can be exchanged",
+   "ambient": "E8^2",
+   "interchangeable": [
+    0,
+    1
+   ],
+   "basis": "standard",
+   "reference": "The exchange of the two tensor factors is an automorphism of V_E8 x V_E8.",
+   "reviewed": "Reviewed by the authors: confirmed; no citation is needed."
+  },
+  {
+   "id": "e8-copies-3",
+   "statement": "The three copies of V_E8 in V_E8^3 can be permuted",
+   "ambient": "E8^3",
+   "interchangeable": [
+    0,
+    1,
+    2
+   ],
+   "basis": "standard",
+   "reference": "The permutations of the three tensor factors are automorphisms of V_E8^3.",
+   "reviewed": "Reviewed by the authors: confirmed; no citation is needed."
+  }
+ ],
+ "paper_pairs_not_matched": {
+  "about": "Part II (Appendix B) writes the sign of identity for 14 candidates. Four are above (Nos. 6, 38, 277, 458): both sides are stored constructions or factors of them. For the other ten rcft.db stores one side only, so there is nothing to identify yet; the other side has no spec here. They are listed so that a later spec of the other side is recognised.",
+  "pairs": [
+   {
+    "no": 33,
+    "stored": "V6.8 Ex(F4,1 x M(6,5))",
+    "other": "the fixed points V_E6^Z2 of the symmetry of the Dynkin diagram"
+   },
+   {
+    "no": 134,
+    "stored": "V62o17.1 Ex(A1,16 x M(18,17))",
+    "other": "Ex(Ex(A1,16; Z2) x M(18,17)_D)"
+   },
+   {
+    "no": 237,
+    "stored": "V28o5.1 Ex(G2,2 x M(10,9))",
+    "other": "(G2,1^2)^Z2, the fixed points of the exchange of the two factors"
+   },
+   {
+    "no": 259,
+    "stored": "V16o5.1 Ex(A1,8 x M(6,5))",
+    "other": "Ex(Ex(A1,8; Z2) x M(6,5))"
+   },
+   {
+    "no": 305,
+    "stored": "V366o55.2 Ex(D5,1 x M(5,4) x M(12,11))",
+    "other": "Ex(Ex(D5,1 x M(5,4); Z2) x M(12,11)_E6)"
+   },
+   {
+    "no": 369,
+    "stored": "V94o25.2 Ex(A1,1 x A1,23; Z2)^Z3",
+    "other": "Ex(U1(6) x U1(138) x PF23; Z138)"
+   },
+   {
+    "no": 454,
+    "stored": "V236o35.2 Ex(F4,1 x Com(A1,8 x G2,1, G2,1 x Ex(A1,3 x A1,5; Z2)))",
+    "other": "Com(A1,8, Ex(A1,5 x E7,1; Z2))"
+   },
+   {
+    "no": 578,
+    "stored": "V412o65.1 Ex(A2,4 x M(6,5) x M(14,13))",
+    "other": "Ex(A2,4 x M(6,5)_D x M(14,13)_D)"
+   },
+   {
+    "no": 579,
+    "stored": "V412o65.2 Ex(A1,3 x Ex(A2,1 x U1(66) x PF11; Z33))",
+    "other": "Ex(A1,3 x A2,1 x U1(66) x PF11; Z66)"
+   },
+   {
+    "no": 584,
+    "stored": "V108o65.1 Com(G2,1 x Ex(A1,1 x A1,11; Z2), V_E8)",
+    "other": "Ex(M(5,4) x M(13,12)_E6)"
+   }
+  ]
+ }
+}

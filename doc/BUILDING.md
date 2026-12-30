@@ -52,7 +52,7 @@ cmake --preset release -DRLC_TEST_PYTHON=$PWD/.venv/bin/python
 cmake --build --preset release -j4
 
 # 3. tests
-ctest --preset release              # unit + golden + script tests: 35 tests, about 6 minutes
+ctest --preset release              # unit + golden + script tests: 40 tests, about 7 minutes
 ctest --preset smoke                # the whole pipeline on 8 small targets, about 10 minutes
 ctest --preset e2e                  # the smoke test and every end-to-end test, about 15 minutes in all
 ```
@@ -107,15 +107,18 @@ CMake prints a message, and the script and end-to-end tests are not registered.
   gluing, identification, the character library and its names, the block format, and the queue and scan engine.
 - **golden** (`tests/golden`): recorded SDPB problems solved again by the real `voa-sdpb` and compared with the
   recorded results.
-- **scripts** (`tests/scripts`, pytest): the schemas, target selection, catalogue build, counts and retired labels.
+- **scripts** (`tests/scripts`, pytest): the schemas, target selection, catalogue build, counts, retired labels, the
+  rules of `rcft.db` schema 8 and its checks, the migration from schema 7, and the exotic entry `a1a4`.
 - **smoke** (`tests/e2e/smoke.sh`): the whole pipeline (`scripts/run-pipeline.py --catalogue families --counts`) on
   the eight targets of `tests/expected/smoke.json`, in `build/release/e2e-smoke`. Every target's vectors,
-  exclusions, identifications, names and admissible counts must equal the expected ones, and merging the same
-  snapshot a second time must leave `rcft.db` and `candidates.db` byte-identical. It can also be run by hand:
+  exclusions, identifications, names and admissible counts must equal the expected ones, `rcft.db` must pass the
+  checks of schema 8 (`voa-admin rcft same-characters`, the three counts), and merging the same snapshot a second
+  time must leave `rcft.db` and `candidates.db` byte-identical. It can also be run by hand:
   `BIN=build/release/bin WORKERS=3 tests/e2e/smoke.sh /tmp/smoke`.
 - **e2e** (`tests/e2e`): fault injection in the job engine (killed, paused and stopped workers), RH and polar
   searches killed and resumed from their checkpoints, the merge (skipped targets, idempotence, dry runs, conflicts,
-  refused deletions), seeding the known VOAs, an exclusion-test regression, the one-call character space of
+  refused deletions, several constructions of one VOA, several VOAs on one vector, pending constructions and recorded
+  decisions), seeding the known VOAs, an exclusion-test regression, the one-call character space of
   `voa-admin vvmf space --with-fundamental`, and the VOA-name checks. The name checks compile every TeX name with
   `pdflatex` when it is installed and skip that step otherwise.
 

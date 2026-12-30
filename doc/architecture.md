@@ -28,7 +28,7 @@ data/atlas ─import-atlas.py─> db/mtc.json ─create-bootstrap-data-db.py─>
 | `lib/exclude` | the exclusion tests and their certificates |
 | `lib/charlib` | the exact character library ([charlib.md](charlib.md)) and the naming of VOAs ([voa-names.md](voa-names.md)) |
 | `lib/catalogue` | gluing partners from `catalogue.db` and the gluing test, also as exact linear conditions on a |
-| `lib/ident` | identification: catalogue products and simple-current extensions with the characters of a vector |
+| `lib/ident` | identification: catalogue products and simple-current extensions with the characters of a vector; it returns every group of matching constructions (one group per canonical form), not one winner |
 | `lib/blocks` | the compressed block format of candidate sets ([candidate-blocks.md](candidate-blocks.md)) |
 | `lib/engine` | SQLite access, schemas, the job queue, scan stages, checkpoints, module configuration |
 | `src/<module>` | the five pipeline modules, `voa-admin`, `voa-sdpb`, `voa-sleep` (a test module of the engine) |
@@ -37,7 +37,7 @@ data/atlas ─import-atlas.py─> db/mtc.json ─create-bootstrap-data-db.py─>
 | `data/` | data embedded at build time ([data/README.md](../data/README.md)) and the Atlas input |
 
 The libraries are static (`build/<preset>/lib/libvoa_<name>.a`), and each program links the ones it needs. The
-schemas and `data/charlib/*.json` are compiled in, so the programs need no data files at run time.
+schemas, `data/charlib/*.json` and `data/voa/*.json` are compiled in, so the programs need no data files at run time.
 
 ## Two kinds of module
 
@@ -121,8 +121,11 @@ The golden tests replay recorded SDPB problems through the real `voa-sdpb` and c
 - A certified SDP window yields an integer bound only after its claim has been checked independently of SDPB:
   Arb balls computed from the exact S′, and exact Sturm counts.
 - The merge does not trust the working database. `voa-admin rcft check` recomputes Ξ P(a) for every vector, checks
-  the Ξ certificate, rebuilds every identified VOA's characters with its row map, and re-checks the certificates
-  before anything enters `rcft.db`.
+  the Ξ certificate, rebuilds the characters of every identifying construction with its row map, and re-checks the
+  certificates before anything enters `rcft.db`.
+- Equal characters never make two constructions one VOA. The merge calls them one VOA only by construction, by a
+  proven identity (`data/voa/identities.json`) or by a recorded decision; otherwise a second construction on a vector
+  with a VOA waits as a pending construction ([schema8.md](schema8.md)).
 
 ## Keys and idempotence
 
@@ -133,8 +136,9 @@ Every object has a **content key**: the sha256 of its canonical exact data.
 | modular datum | sha256 of the canonical JSON |
 | target / character space | sha256 of `"<datum key>@<c>"` |
 | vector | from the space key and a |
-| VOA | sha256 of its canonical construction spec |
+| construction of a VOA | sha256 of its canonical character-library spec |
 
 The same object computed in two work directories, or on two machines, gets the same key. Merging is therefore
 idempotent, and results from several runs can be combined. Human-readable labels (`3.16.f`, `3.16.f.33o2`,
-`V33o2.1`) are given out only by the merge, are append-only, and are never reused.
+`V33o2.1`) are given out only by the merge, are append-only, and are never reused. A VOA has no content key of its
+own: it is its label and its constructions.

@@ -38,6 +38,15 @@ TEST_CASE("naming: atoms (doc/voa-names.md, table Atoms)") {
     CHECK(nm(sce({"Potts3"})) == "M(6,5)_D");
     CHECK(nm(sce({"U1(14)"})) == "U1(14)");
     CHECK(voa_name(sce({"U1(14)"})).tex == "V_{\\sqrt{14}\\mathbb{Z}}");
+    // a rank-one lattice VOA extended by its currents is the lattice VOA of the larger lattice (doc/voa-names.md, "The
+    // group of an extension", rule 7)
+    CHECK(nm(sce({"U1(16)"}, json::array({json::array({8})}))) == "U1(4)");
+    CHECK(voa_name(sce({"U1(16)"}, json::array({json::array({8})}))).family == "lattice");
+    CHECK(nm(sce({"U1(8)"}, json::array({json::array({4})}))) == "U1(2)");
+    CHECK(nm(sce({"U1(36)"}, json::array({json::array({12})}))) == "U1(4)");  // three currents: the lattice 2Z
+    // V55o7.2: one generator of order 6 splits into Z3 on E6,1 x M(7,6)_D and Z2 on U1(16)
+    CHECK(nm(sce({"TriPotts3", "U1(16)", "E6,1"}, json::array({json::array({json::array({0, 1}), 8, json::array({0, 0, 0, 0, 0, 1})})}))) ==
+          "U1(4) x Ex(E6,1 x M(7,6)_D; Z3)");  // atoms first
     CHECK(nm(sce({"PF7"})) == "PF7");
     CHECK(voa_name(sce({"PF7"})).tex == "\\mathrm{PF}_{7}");
     CHECK(nm(sce({"SO(9)_1", "SO(16)_1", "SO(2)_1", "SO(1)_1", "SO(3)_1"})) == "A1,2 x B4,1 x D8,1 x M(4,3) x U1(4)");
@@ -264,8 +273,9 @@ TEST_CASE("naming: the exotic VOAs known by theorem (kind exotic)") {
     // a bare U1 (one Heisenberg current) still parses inside X<G>
     CHECK(tex_of("A6,1<A2,1 x U1^2>") == std::optional<std::string>("A_{6,1}\\langle A_{2,1} \\otimes \\mathfrak{u}(1)^{\\otimes 2}\\rangle"));
     CHECK(ex("ex344").tex == "\\mathrm{Com}(\\mathrm{Vir}_{48/5}, V_{E_8}^{\\otimes 2})");
+    CHECK(ex("ex412").name == "Ex(Ex(D7,1 x U1(36); Z4)<A1,4 x A1,3 x A1,1>^Z2; Z2)");  // "; Z2": the fixed points plus one module of the twisted sector
     CHECK(ex("ex412").tex ==
-          "\\mathrm{Ex}(\\mathrm{Ex}_{\\mathbb{Z}_{4}}(D_{7,1} \\otimes V_{\\sqrt{36}\\mathbb{Z}})\\langle A_{1,4} \\otimes A_{1,3} \\otimes A_{1,1}\\rangle^{\\mathbb{Z}_{2}})");
+          "\\mathrm{Ex}_{\\mathbb{Z}_{2}}(\\mathrm{Ex}_{\\mathbb{Z}_{4}}(D_{7,1} \\otimes V_{\\sqrt{36}\\mathbb{Z}})\\langle A_{1,4} \\otimes A_{1,3} \\otimes A_{1,1}\\rangle^{\\mathbb{Z}_{2}})");
     for (const char* id : {"ex300", "ex413", "ex163", "ex411", "ex412", "ex272", "ex336", "ex301", "ex362", "ex365", "ex344"}) {
         const auto v = ex(id);
         CHECK_MESSAGE(!v.described(), id);
@@ -278,6 +288,54 @@ TEST_CASE("naming: the exotic VOAs known by theorem (kind exotic)") {
     CHECK(tex_of("Vir(48/5)") == std::optional<std::string>("\\mathrm{Vir}_{48/5}"));
 }
 
+TEST_CASE("naming: a standard VOA known by theorem has the family of its entry (no374; data/charlib/exotic.json)") {
+    const json s3 = {{"kind", "exotic"}, {"id", "no374"}};
+    const auto v = voa_name(s3);
+    CHECK(v.name == "(A1,1 x G2,3)^S3");
+    CHECK(v.tex == "(A_{1,1} \\otimes G_{2,3})^{S_{3}}");
+    CHECK(v.family == "orbifold");
+    CHECK(!v.described());
+    CHECK(!v.canonical.empty());
+    const auto p = voa_name({{"kind", "product"}, {"factors", {s3, {{"kind", "holomorphic"}, {"c", 8}, {"V1", "E8,1"}}}}});
+    CHECK(p.name == "(A1,1 x G2,3)^S3 x V_E8");
+    CHECK(p.family == "product");
+    const auto t = build(s3, 30);
+    CHECK(t.c == Fmpq(7));
+    CHECK(t.modules.size() == 12);
+    CHECK(t.modules[0].coeffs[1] == Fmpz(24));   // 24 currents
+    CHECK(t.modules[0].coeffs[2] == Fmpz(211));  // 211 states of weight two
+}
+
+TEST_CASE("naming: A1,1^A4, the tetrahedral orbifold at c = 1 (a1a4; data/charlib/exotic.json)") {
+    const json a4 = {{"kind", "exotic"}, {"id", "a1a4"}};
+    const auto v = voa_name(a4);
+    CHECK(v.name == "A1,1^A4");
+    CHECK(v.tex == "A_{1,1}^{A_{4}}");
+    CHECK(tex_of("A1,1^A4") == std::optional<std::string>("A_{1,1}^{A_{4}}"));
+    CHECK(v.family == "orbifold");
+    CHECK(!v.described());
+    CHECK(!v.canonical.empty());
+    CHECK(!has_forbidden_token(v.name));
+    // not a candidate of Part II: no number ("paper" is null), and the name is still an atom of a product
+    CHECK(exotic_entry("a1a4").at("paper").is_null());
+    CHECK(exotic_entry("a1a4").at("atlas_id") == "B21-01928");
+    CHECK(exotic_entry("a1a4").at("a") == json::array({1}));
+    const auto p = voa_name({{"kind", "product"}, {"factors", {{{"kind", "holomorphic"}, {"c", 8}, {"V1", "E8,1"}}, a4}}});
+    CHECK(p.name == "A1,1^A4 x V_E8");
+    CHECK(p.family == "product");
+    const auto t = build(a4, 30);
+    CHECK(t.c == Fmpq(1));
+    CHECK(t.modules.size() == 21);  // Dong-Jiang, J. Algebra 377 (2013), Theorem 5.9
+    // the vacuum: sum over integer spins j of dim (V_j)^{A4} chi^Vir_{j^2}; no current, one state of weight two (omega)
+    const long vac[13] = {1, 0, 1, 1, 2, 2, 4, 4, 7, 9, 13, 16, 24};
+    for (size_t k = 0; k < 13; ++k) CHECK(t.modules[0].coeffs[k] == Fmpz(vac[k]));
+    // the lowest weights of the theorem: 0, 4, 4, 1, 1/16, 9/16, 1/4, 9/4, 9/4 and 1/36, 25/36, 49/36, 1/9, 4/9, 16/9 twice
+    std::multiset<std::string> hs;
+    for (const auto& m : t.modules) hs.insert(m.h.str());
+    CHECK(hs == std::multiset<std::string>{"0", "4", "4", "1", "1/16", "9/16", "1/4", "9/4", "9/4", "1/36", "1/36", "25/36", "25/36", "49/36",
+                                           "49/36", "1/9", "1/9", "4/9", "4/9", "16/9", "16/9"});
+}
+
 TEST_CASE("charlib: kind exotic gives the characters of its entry") {
     const auto t = build({{"kind", "exotic"}, {"id", "ex300"}}, 30);
     CHECK(t.c == Fmpq(6));
@@ -286,4 +344,249 @@ TEST_CASE("charlib: kind exotic gives the characters of its entry") {
     CHECK(t.modules[0].coeffs[1] == Fmpz(3));  // n_1 = dim V_1 = dim A1 = 3
     CHECK_THROWS(build({{"kind", "exotic"}, {"id", "ex300"}}, 31));
     CHECK_THROWS(build({{"kind", "exotic"}, {"id", "nope"}}, 5));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Proven identities (doc/voa-names.md, "Proven identities"; data/voa/identities.json): a character vector does not
+// determine a VOA, and two constructions are one VOA only by construction or by an identity with a reference.
+namespace {
+json product_spec(std::vector<json> fs) { return {{"kind", "product"}, {"factors", fs}}; }
+json manual(long id, const char* c, long n1, const char* theory) {
+    return {{"kind", "manual"}, {"source", "isolated"}, {"id", id}, {"family", nullptr}, {"c", c}, {"n1", n1}, {"theory", theory}};
+}
+struct DefaultIdentities {  // a test that replaces the table puts the built-in one back
+    ~DefaultIdentities() { set_identities(json()); }
+};
+bool has(const std::vector<std::string>& v, const char* x) { return std::find(v.begin(), v.end(), x) != v.end(); }
+// V45o7.1 and the factor of V45o7.3 (rcft.db): E7 in one copy of E8 and A1,12 in the other; the commutant in V_E8 with
+// A1,12 in the other so(8) of so(16)
+const char* V45O7_1 = R"J({"kind":"c8","recipe":{"ambient":"E8^2","ext":[[[0,0,0,0,0,0,0],[12]]],"kind":"coset","steps":[["E8>E7A1",["E8a"],["s1","s2"]],["E8>D8",["E8b"],["s29"]],["SO(16)>SO(8)",["s29"],["s227","s228"]],["SO8>A112",["s227"],["s1943","s1944"]]],"sub":["s1","s1943"]}})J";
+const char* COM_A112 = R"J({"kind":"c8","recipe":{"kind":"coset","ambient":"E8","steps":[["E8>D8",["E8a"],["D8"]],["SO(16)>SO(8)",["D8"],["D4a","D4b"]],["SO8>A112",["D4b"],["A12","C"]]],"sub":["A12"],"ext":[[[12]]]}})J";
+}  // namespace
+
+TEST_CASE("naming: the proven identities are applied to factors, with their ids, and change no name") {
+    // Ex(U1(16); Z2) = U1(4) and Part II's Candidate No. 6, both inside products (V55o7.2 and V55o7.7 of rcft.db)
+    const json v2 = sce({"TriPotts3", "U1(16)", "E6,1"}, json::array({json::array({json::array({0, 1}), 8, json::array({0, 0, 0, 0, 0, 1})})}));
+    const json v7 = product_spec({sce({"U1(4)"}), manual(197, "48/7", 78, "Ex(E6,1 L6/7)")});
+    const auto a = voa_name(v2), b = voa_name(v7);
+    // By the naming rule of doc/voa-names.md ("The group of an extension", rule 7) a single U1(N) extended by m
+    // currents is the atom U1(N / m^2): Ex(U1(16); Z2) is U1(4) by construction, so the identity lattice-u1-16-z2 is
+    // not needed here (it stays in the table: it is true, and a spec outside that rule may still need it). Part II's
+    // Candidate No. 6 is what joins the two constructions.
+    CHECK(a.name == "U1(4) x Ex(E6,1 x M(7,6)_D; Z3)");  // the names are the constructions
+    CHECK(b.name == "U1(4) x Com(Ex(A1,5 x E7,1; Z2), V_E8^2)");
+    CHECK(a.canonical == b.canonical);
+    CHECK(a.construction_form != b.construction_form);  // not one construction: one VOA by identity
+    CHECK(has(b.identities, "paper2-no6"));
+    const auto need = identities_needed({v2, v7});
+    CHECK(need == std::vector<std::string>{"paper2-no6"});
+    // Part II's Candidate No. 38 under three different factors: a product inherits the identity of a factor
+    for (const char* g : {"A1", "G2", "F4"}) {
+        const json x = product_spec({affine(g, 1), sce({"PF9"}, json::array({json::array({json::array({0, 6})})}))});
+        const json y = product_spec({affine(g, 1), manual(676, "16/11", 0, "E8,1^3/(E8)_3")});
+        CHECK_MESSAGE(voa_name(x).canonical == voa_name(y).canonical, g);
+        CHECK(identities_needed({x, y}) == std::vector<std::string>{"paper2-no38"});
+    }
+    // constructions that no identity joins stay apart, and what is equal by construction needs no identity
+    CHECK(voa_name(affine("A1", 2)).canonical != voa_name(sce({"U1(4)"})).canonical);
+    CHECK(identities_needed({affine("G2", 4), sce({"G2,4"})}).empty());
+    CHECK(voa_name(affine("G2", 4)).identities.empty());
+}
+
+TEST_CASE("naming: an identity has any number of sides (three constructions of V_D16+, three of A1,1)") {
+    std::vector<long> s(16, 0), c(16, 0);
+    s[15] = 1;
+    c[14] = 1;
+    const json d16 = {{"kind", "holomorphic"}, {"c", 16}, {"V1", "D16,1"}};
+    const json by_s = sce({"D16,1"}, json::array({json::array({s})})), by_c = sce({"D16,1"}, json::array({json::array({c})}));
+    CHECK(voa_name(by_s).canonical == voa_name(d16).canonical);
+    CHECK(voa_name(by_c).canonical == voa_name(d16).canonical);
+    CHECK(voa_name(by_s).construction_form != voa_name(by_c).construction_form);
+    CHECK(voa_name(d16).canonical == "V_D16+");
+    CHECK(voa_name(d16).canonical != voa_name(json{{"kind", "holomorphic"}, {"c", 16}, {"V1", "E8,1^2"}}).canonical);  // never by characters
+    // A1,1 = U1(2) = Com(E7,1, V_E8): two identities that share a side make one class of three
+    const json com = json::parse(R"J({"kind":"c8","recipe":{"kind":"coset","ambient":"E8","steps":[["E8>E7A1",["E8a"],["x","y"]]],"sub":["x"],"ext":null}})J");
+    CHECK(voa_name(com).name == "Com(E7,1, V_E8)");
+    CHECK(voa_name(com).canonical == "A1,1");
+    CHECK(voa_name(sce({"U1(2)"})).canonical == "A1,1");
+    CHECK(voa_name(product_spec({affine("G2", 1), com})).canonical == voa_name(product_spec({sce({"U1(2)"}), affine("G2", 1)})).canonical);
+    CHECK(identities_needed({com, sce({"U1(2)"})}).size() == 2);
+}
+
+TEST_CASE("naming: a commutant in V_E8^2 splits when the subalgebra's factors lie in different copies (rule e8-split)") {
+    const json whole = json::parse(V45O7_1);
+    const json parts = product_spec({affine("A1", 1), json::parse(COM_A112)});  // V45o7.3 with its manual theory lowered
+    const auto a = voa_name(whole), b = voa_name(parts);
+    CHECK(a.name == "Com(E7,1 x Ex(A1,12; Z2), V_E8^2)");
+    CHECK(a.canonical == b.canonical);
+    const auto need = identities_needed({whole, parts});  // the rule, Com(E7,1, V_E8) = A1,1, and the swap of the two so(8)
+    CHECK(need.size() == 3);
+    CHECK(has(need, "e8-split"));
+    CHECK(has(need, "com-e7-e8"));
+    CHECK(has(need, "so16-so8-so8"));
+    const auto sp = split_spec(whole);
+    REQUIRE(sp.has_value());
+    CHECK(voa_name(*sp).name == "Com(E7,1, V_E8) x Com(Ex(A1,12; Z2), V_E8)");
+    // a subalgebra that is diagonal in the two copies does not split (V7.32: A1,4 = the diagonal of A1,3 and A1,1)
+    const json diag = json::parse(R"J({"kind":"c8","recipe":{"ambient":"E8^2","ext":null,"kind":"coset","steps":[["E8>E7A1",["E8a"],["s1","s2"]],["E8>E7A1",["E8b"],["s17","s18"]],["E7>A13F4",["s1"],["s70","s71"]],["A1,1xA1,3",["s18","s70"],["s318","s319"]]],"sub":["s17","s318"]}})J");
+    CHECK_FALSE(split_spec(diag).has_value());
+    CHECK(voa_name(diag).name == "Com(A1,4 x E7,1, V_E8^2)");
+    // an extension that joins the two copies does not split either: here the current (56 of E7, spin 6 of A1,12) is
+    // not a product of currents of the parts
+    json joined = whole;
+    joined["recipe"]["ext"] = json::parse("[[[0,0,0,0,0,0,1],[12]]]");
+    CHECK_FALSE(split_spec(joined).has_value());
+    // the copy that holds nothing of the subalgebra gives the factor V_E8
+    const json one = json::parse(R"J({"kind":"c8","recipe":{"ambient":"E8^2","ext":null,"kind":"coset","steps":[["E8>E7A1",["E8b"],["p","q"]]],"sub":["p"]}})J");
+    CHECK(voa_name(one).canonical == "A1,1 x V_E8");
+    // the same rule for a commutant given by coroots (kind e16_commutant): each factor's coroots in one copy
+    auto pad = [](std::vector<std::string> v, bool second) {
+        std::vector<std::string> z(8, "0");
+        if (second) z.insert(z.end(), v.begin(), v.end());
+        else z.insert(z.begin(), v.begin(), v.end());
+        return z;
+    };
+    const std::vector<std::string> c24 = {"12", "18", "24", "36", "30", "24", "16", "8"}, c9 = {"8", "11", "15", "22", "18", "14", "10", "5"};
+    const json e16 = {{"kind", "e16_commutant"}, {"blocks", {"A1,24", "A1,9"}}, {"generators", json::array({json::array({json::array({24}), json::array({0})})})},
+                      {"factors", json::array({json{{"series", "A"}, {"n", 1}, {"level", 24}, {"coroots", json::array({pad(c24, false)})}},
+                                               json{{"series", "A"}, {"n", 1}, {"level", 9}, {"coroots", json::array({pad(c9, true)})}}})}};
+    const json e8a = {{"kind", "e8_commutant"}, {"blocks", {"A1,24"}}, {"generators", json::array({json::array({json::array({24})})})},
+                      {"factors", json::array({json{{"series", "A"}, {"n", 1}, {"level", 24}, {"coroots", json::array({c24})}}})}};
+    const json e8b = {{"kind", "c8"}, {"recipe", {{"kind", "e8_commutant"}, {"factors", json::array({json{{"series", "A"}, {"n", 1}, {"level", 9}, {"coroots", json::array({c9})}}})}}}};
+    CHECK(voa_name(e16).canonical == voa_name(product_spec({e8a, e8b})).canonical);  // also: the c8 recipe and the native spec of one embedding
+    CHECK(identities_needed({e16, product_spec({e8a, e8b})}) == std::vector<std::string>{"e8-split"});
+}
+
+TEST_CASE("naming: the normal form of a coset recipe (slot names, unused steps, declared symmetries)") {
+    const json a = json::parse(COM_A112);
+    json renamed = json::parse(R"J({"kind":"c8","recipe":{"kind":"coset","ambient":"E8","steps":[["E8>D8",["E8a"],["p"]],["SO(16)>SO(8)",["p"],["q","r"]],["SO8>A112",["r"],["u","w"]]],"sub":["u"],"ext":[[[12]]]}})J");
+    CHECK(voa_name(a).canonical == voa_name(renamed).canonical);            // the names of the slots do not matter
+    CHECK(voa_name(a).construction_form != voa_name(renamed).construction_form);  // (the form by construction is the spec's)
+    CHECK(identities_needed({a, renamed}).empty());
+    json other = renamed;  // A1,12 in the first so(8) instead of the second: one VOA only by the declared symmetry
+    other["recipe"]["steps"][2][1] = json::array({"q"});
+    CHECK(voa_name(a).canonical == voa_name(other).canonical);
+    CHECK(identities_needed({a, other}) == std::vector<std::string>{"so16-so8-so8"});
+    json unused = renamed;  // a step that the subalgebra does not depend on
+    unused["recipe"]["steps"].push_back(json::parse(R"J(["SO8>A112",["q"],["u2","w2"]])J"));
+    CHECK(voa_name(a).canonical == voa_name(unused).canonical);
+    json no_ext = renamed;  // another subalgebra: A1,12 without its extension
+    no_ext["recipe"]["ext"] = nullptr;
+    CHECK(voa_name(a).canonical != voa_name(no_ext).canonical);
+}
+
+TEST_CASE("naming: the identity table as data (a class of any size, products, switching ids off, a broken table)") {
+    DefaultIdentities back;
+    // a made-up table, for the mechanics only: three constructions declared one VOA, one of them a product
+    const json fake = {{"identities",
+                        json::array({json{{"id", "t1"}, {"sides", json::array({json{{"spec", affine("A2", 1)}}, json{{"spec", affine("G2", 1)}},
+                                                                             json{{"spec", product_spec({affine("A1", 1), affine("A1", 3)})}}})}},
+                                     json{{"id", "t2"}, {"sides", json::array({json{{"spec", product_spec({affine("A1", 2), affine("A1", 5)})}},
+                                                                             json{{"spec", product_spec({affine("A1", 1), affine("A1", 6)})}}})}}})}};
+    set_identities(fake);
+    // the representative is the side with the most factors: the others become its factors, also inside a product
+    CHECK(voa_name(affine("A2", 1)).canonical == "A1,1 x A1,3");
+    CHECK(voa_name(affine("G2", 1)).canonical == "A1,1 x A1,3");
+    CHECK(voa_name(product_spec({affine("G2", 1), affine("E7", 1), affine("A2", 1)})).canonical == "A1,1^2 x A1,3^2 x E7,1");
+    CHECK(voa_name(affine("A2", 1)).name == "A2,1");
+    // two sides that are products: the factors of the one that is not the representative are replaced where they occur
+    CHECK(voa_name(product_spec({affine("A1", 6), affine("E6", 1), affine("A1", 1)})).canonical ==
+          voa_name(product_spec({affine("A1", 5), affine("A1", 2), affine("E6", 1)})).canonical);
+    CHECK(voa_name(product_spec({affine("A1", 6), affine("E6", 1)})).canonical == "A1,6 x E6,1");  // only one of the two factors: nothing
+    CHECK(identities_needed({affine("A2", 1), affine("G2", 1)}) == std::vector<std::string>{"t1"});
+    json off = fake;
+    off["off"] = json::array({"t1"});
+    set_identities(off);
+    CHECK(voa_name(affine("A2", 1)).canonical == "A2,1");
+    set_identities(json{{"off", json::array({"e8-split"})}});
+    CHECK(voa_name(json::parse(V45O7_1)).canonical.rfind("Com(", 0) == 0);  // without the rule the commutant stays whole
+    // a table with a side that cannot be named is an error of every naming call, never a silent "described"
+    set_identities(json{{"identities", json::array({json{{"id", "bad"}, {"sides", json::array({json{{"spec", affine("A1", 1)}}, json{{"spec", json{{"kind", "nonsense"}}}}})}}})}});
+    CHECK_THROWS(voa_name(affine("A1", 1)));
+    set_identities(json());
+    CHECK(voa_name(affine("A1", 1)).canonical == "A1,1");
+}
+
+TEST_CASE("naming: every identity of data/voa/identities.json has a reference, a basis and sides with one canonical form") {
+    const json t = identities();
+    REQUIRE(t.at("identities").size() >= 8);
+    for (const auto& e : t.at("identities")) {
+        const std::string id = e.at("id").get<std::string>();
+        CHECK_MESSAGE(!e.at("reference").get<std::string>().empty(), id);
+        CHECK_MESSAGE((e.at("basis") == "theorem" || e.at("basis") == "standard"), id);
+        REQUIRE_MESSAGE(e.at("sides").size() >= 2, id);
+        std::set<std::string> forms;
+        for (const auto& sd : e.at("sides")) forms.insert(voa_name(sd.at("spec")).canonical);
+        CHECK_MESSAGE(forms.size() == 1, id);
+        CHECK_MESSAGE(!forms.begin()->empty(), id);
+    }
+    // the characters of the cheap ones (voa-admin charlib identities checks all of them to depth 30)
+    for (const auto& e : t.at("identities")) {
+        const std::string id = e.at("id").get<std::string>();
+        if (id != "lattice-u1-16-z2" && id != "lattice-u1-2-a1" && id != "com-e7-e8") continue;
+        std::set<std::string> tables;
+        for (const auto& sd : e.at("sides")) {
+            const auto tb = build(sd.at("spec"), 8);
+            std::vector<std::string> rows;
+            for (const auto& m : tb.modules) {
+                std::string r = m.h.str() + ":";
+                for (const auto& x : m.coeffs) r += x.str() + ",";
+                rows.push_back(r);
+            }
+            std::sort(rows.begin(), rows.end());
+            std::string key = tb.c.str();
+            for (const auto& r : rows) key += "|" + r;
+            tables.insert(key);
+        }
+        CHECK_MESSAGE(tables.size() == 1, id);
+    }
+}
+
+// Identities that are redundant. Two identities with the same sides (two proofs), and
+// a triangle A = B, B = C, C = A, are one class of the table; the class id joins their ids with '+', which is no id.
+// The identities two constructions need are a SMALLEST set of table ids that suffices (fewest ids, then the first in
+// lexicographic order): a deterministic answer, and any other sufficient set is accepted by identities_suffice.
+TEST_CASE("naming: two identities that each suffice, and a triangle (identities_sufficient, identities_suffice)") {
+    DefaultIdentities back;
+    const json a = affine("A2", 1), b = affine("G2", 1), c = affine("F4", 1), other = affine("E7", 1);
+    auto id = [](const char* name, const json& x, const json& y) {
+        return json{{"id", name}, {"sides", json::array({json{{"spec", x}}, json{{"spec", y}}})}};
+    };
+    // ---- two proofs of one identity
+    set_identities(json{{"identities", json::array({id("t1", a, b), id("t1-second-proof", a, b)})}});
+    CHECK(voa_name(a).canonical == voa_name(b).canonical);
+    CHECK(identities_needed({a, b}) == std::vector<std::string>{"t1"});  // one id of the table, never "t1+t1-second-proof"
+    CHECK(identities_suffice({a, b}, {"t1"}));
+    CHECK(identities_suffice({a, b}, {"t1-second-proof"}));  // the other proof is as good: a row that lists it is right
+    CHECK(identities_suffice({a, b}, {"t1", "t1-second-proof"}));
+    CHECK(!identities_suffice({a, b}, {}));
+    CHECK(!identities_suffice({a, b}, {"no-such-identity"}));
+    const auto none = identities_sufficient({a, other});  // not one VOA by the table: no set at all
+    CHECK(!none);
+    const auto by_form = identities_sufficient({a, a});  // one construction: the empty set
+    REQUIRE(by_form);
+    CHECK(by_form->empty());
+    // ---- a triangle: any two of the three identities join all three constructions
+    set_identities(json{{"identities", json::array({id("ab", a, b), id("bc", b, c), id("ca", c, a)})}});
+    CHECK(identities_needed({a, b}) == std::vector<std::string>{"ab"});
+    // (the forms of B and C meet at A, through A = B and C = A: the direct identity B = C is found all the same)
+    CHECK(identities_needed({b, c}) == std::vector<std::string>{"bc"});
+    CHECK(identities_needed({a, c}) == std::vector<std::string>{"ca"});
+    CHECK(identities_needed({a, b, c}) == std::vector<std::string>{"ab", "bc"});  // two suffice; the first pair in order
+    CHECK(identities_suffice({a, b}, {"bc", "ca"}));  // the other way round the triangle
+    CHECK(!identities_suffice({a, b}, {"bc"}));
+    CHECK(identities_suffice({a, b, c}, {"bc", "ca"}));
+    CHECK(!identities_suffice({a, b, c}, {"ca"}));
+    for (const auto& x : identities_needed({a, b, c})) CHECK(x.find('+') == std::string::npos);
+    // the table is put back as it was by every question (ids switched off for the question do not stay off)
+    CHECK(voa_name(a).canonical == voa_name(c).canonical);
+    // ---- seven constructions in one class by a chain of six identities: all six are needed, each exactly once
+    std::vector<json> seven;
+    for (int k = 1; k <= 7; ++k) seven.push_back(affine("A1", k));
+    json chain = json::array();
+    for (int k = 0; k + 1 < 7; ++k) chain.push_back(id(("s" + std::to_string(k)).c_str(), seven[static_cast<size_t>(k)], seven[static_cast<size_t>(k) + 1]));
+    set_identities(json{{"identities", chain}});
+    CHECK(identities_needed(seven).size() == 6);
+    CHECK(identities_needed({seven[0], seven[6]}).size() == 6);
+    CHECK(identities_needed({seven[2], seven[3]}) == std::vector<std::string>{"s2"});
 }

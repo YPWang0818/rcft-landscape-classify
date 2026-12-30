@@ -71,6 +71,8 @@ A space has up to two sets in `candidates.db`:
   already glue with every partner (the RH selection and character-exclude test gluing), so the viable set is an
   **alias** of the candidate set: `same_as = 'candidates'`, with no blocks of its own.
 
+### Gluing
+
 `voa-admin blocks glue` computes a viable set that differs from the candidate set, for example for a candidate set
 imported from an enumeration that did not glue (`blocks put-set`):
 
